@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign Up - Chitkara Bites</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .auth-container {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0.8)), url('https://images.unsplash.com/photo-1544148103-0773bf10d330?q=80&w=2070&auto=format&fit=crop') center/cover no-repeat;
+            padding: 40px 20px;
+        }
+        .auth-card {
+            width: 100%;
+            max-width: 550px;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: var(--border-radius-lg);
+            padding: 40px;
+            color: #fff;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.5);
+            position: relative;
+        }
+        
+        /* Overriding theme for auth card */
+        .auth-card .form-control {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: #fff;
+        }
+        .auth-card .form-control::placeholder {
+            color: rgba(255, 255, 255, 0.5);
+        }
+        .auth-card .form-control:focus {
+            background: rgba(255, 255, 255, 0.2);
+            border-color: var(--primary-light);
+            box-shadow: 0 0 0 3px rgba(230, 57, 70, 0.3);
+        }
+        .auth-card .form-label {
+            color: #f8f9fa;
+        }
+        
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .error-msg {
+            color: #ffccd0;
+            font-size: 0.85rem;
+            margin-top: 5px;
+            display: none;
+        }
+        .form-group.error .error-msg {
+            display: block;
+        }
+        .form-group.error .form-control {
+            border-color: #ffccd0;
+        }
+
+        /* Password Strength Checker */
+        .pwd-strength-meter {
+            height: 5px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 5px;
+            margin-top: 10px;
+            overflow: hidden;
+            display: none;
+        }
+        .pwd-strength-meter.active {
+            display: block;
+        }
+        .pwd-strength-bar {
+            height: 100%;
+            width: 0%;
+            transition: all 0.3s ease;
+        }
+        .pwd-strength-text {
+            font-size: 0.8rem;
+            margin-top: 5px;
+            text-align: right;
+            display: none;
+        }
+        
+        .social-login {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 20px;
+        }
+        .btn-social {
+            background: rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.2);
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            padding: 12px;
+            border-radius: var(--border-radius-pill);
+            cursor: pointer;
+            transition: all var(--transition-fast);
+        }
+        .btn-social:hover {
+            background: rgba(255,255,255,0.2);
+        }
+
+        @media (max-width: 576px) {
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="auth-container">
+        <div class="auth-card animate-fade-in">
+            <div style="text-align: center; margin-bottom: 30px;">
+                <h2 style="font-size: 2rem;">Create Account</h2>
+                <p style="margin-top: 10px; color: rgba(255,255,255,0.8);">Join Chitkara Bites to order delicious meals.</p>
+            </div>
+
+            <form id="signupForm">
+                <div class="form-row">
+                    <div class="form-group" id="firstNameGroup">
+                        <label class="form-label">First Name</label>
+                        <input type="text" id="firstName" class="form-control" placeholder="Riya">
+                        <div class="error-msg">Required</div>
+                    </div>
+                    <div class="form-group" id="lastNameGroup">
+                        <label class="form-label">Last Name</label>
+                        <input type="text" id="lastName" class="form-control" placeholder="Sharma">
+                        <div class="error-msg">Required</div>
+                    </div>
+                </div>
+
+                <div class="form-group" id="emailGroup">
+                    <label class="form-label">College Email</label>
+                    <input type="email" id="email" class="form-control" placeholder="rollno@chitkara.edu.in">
+                    <div class="error-msg">Please enter a valid email</div>
+                </div>
+
+                <div class="form-group" id="phoneGroup">
+                    <label class="form-label">Phone Number</label>
+                    <input type="tel" id="phone" class="form-control" placeholder="+91 9876543210">
+                    <div class="error-msg">Valid phone number required</div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group" id="passwordGroup">
+                        <label class="form-label">Password</label>
+                        <input type="password" id="password" class="form-control" placeholder="••••••••">
+                        <div class="pwd-strength-meter" id="pwdMeter"><div class="pwd-strength-bar" id="pwdBar"></div></div>
+                        <div class="pwd-strength-text" id="pwdText">Weak</div>
+                        <div class="error-msg">Min 6 characters required</div>
+                    </div>
+                    <div class="form-group" id="confirmPwdGroup">
+                        <label class="form-label">Confirm Password</label>
+                        <input type="password" id="confirmPwd" class="form-control" placeholder="••••••••">
+                        <div class="error-msg">Passwords do not match</div>
+                    </div>
+                </div>
+
+                <div class="form-group" style="margin: 20px 0;">
+                    <label class="flex items-center gap-2" style="font-size: 0.9rem; cursor: pointer;">
+                        <input type="checkbox" id="terms" style="accent-color: var(--primary); width: 16px; height: 16px;">
+                        <span>I agree to the <a href="terms.html" style="color: var(--primary-light); text-decoration: underline;">Terms & Conditions</a></span>
+                    </label>
+                </div>
+
+                <button type="submit" class="btn btn-primary" style="width: 100%; padding: 15px; font-size: 1.1rem;">
+                    Sign Up Now
+                </button>
+            </form>
+
+            <div class="social-login">
+                <button type="button" class="btn-social" onclick="window.location.href='dashboard.html'">
+                    <i class="fab fa-google"></i> Sign up with Google
+                </button>
+            </div>
+
+            <div style="text-align: center; margin-top: 30px; font-size: 0.95rem;">
+                Already have an account? <a href="login.html" style="color: var(--primary-light); font-weight: bold; text-decoration: underline;">Login here</a>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+    <script>
+        const signupForm = document.getElementById('signupForm');
+        const firstName = document.getElementById('firstName');
+        const lastName = document.getElementById('lastName');
+        const email = document.getElementById('email');
+        const phone = document.getElementById('phone');
+        const password = document.getElementById('password');
+        const confirmPwd = document.getElementById('confirmPwd');
+        const terms = document.getElementById('terms');
+
+        // Password Strength Checker
+        password.addEventListener('input', function() {
+            const val = password.value;
+            const meter = document.getElementById('pwdMeter');
+            const bar = document.getElementById('pwdBar');
+            const text = document.getElementById('pwdText');
+            
+            if (val.length > 0) {
+                meter.classList.add('active');
+                text.style.display = 'block';
+            } else {
+                meter.classList.remove('active');
+                text.style.display = 'none';
+                return;
+            }
+
+            let strength = 0;
+            if (val.length >= 6) strength += 25;
+            if (val.match(/[a-z]+/)) strength += 25;
+            if (val.match(/[A-Z]+/)) strength += 25;
+            if (val.match(/[0-9]+/)) strength += 25;
+
+            bar.style.width = strength + '%';
+            
+            if (strength <= 25) {
+                bar.style.background = '#e63946'; // Weak
+                text.style.color = '#e63946';
+                text.textContent = 'Weak';
+            } else if (strength <= 50) {
+                bar.style.background = '#e9c46a'; // Medium
+                text.style.color = '#e9c46a';
+                text.textContent = 'Fair';
+            } else if (strength <= 75) {
+                bar.style.background = '#2a9d8f'; // Good
+                text.style.color = '#2a9d8f';
+                text.textContent = 'Good';
+            } else {
+                bar.style.background = '#4CAF50'; // Strong
+                text.style.color = '#4CAF50';
+                text.textContent = 'Strong';
+            }
+        });
+
+        function showError(inputId, condition) {
+            const group = document.getElementById(inputId + 'Group');
+            if (condition) {
+                group.classList.add('error');
+                return false;
+            } else {
+                group.classList.remove('error');
+                return true;
+            }
+        }
+
+        signupForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            
+            let isValid = true;
+            isValid = showError('firstName', firstName.value.trim() === '') && isValid;
+            isValid = showError('lastName', lastName.value.trim() === '') && isValid;
+            isValid = showError('email', !email.value.includes('@')) && isValid;
+            isValid = showError('phone', phone.value.trim().length < 10) && isValid;
+            isValid = showError('password', password.value.length < 6) && isValid;
+            isValid = showError('confirmPwd', password.value !== confirmPwd.value || confirmPwd.value === '') && isValid;
+
+            if (!terms.checked) {
+                showToast('Please agree to the Terms & Conditions', 'error');
+                isValid = false;
+            }
+
+            if (isValid) {
+                const btn = signupForm.querySelector('button[type="submit"]');
+                btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Creating Account...';
+                
+                setTimeout(() => {
+                    showToast('Account created successfully!', 'success');
+                    setTimeout(() => {
+                        window.location.href = 'dashboard.html';
+                    }, 1500);
+                }, 1500);
+            }
+        });
+
+        // Clear errors on input
+        [firstName, lastName, email, phone, password, confirmPwd].forEach(input => {
+            input.addEventListener('input', () => {
+                document.getElementById(input.id + 'Group').classList.remove('error');
+            });
+        });
+    </script>
+</body>
+</html>

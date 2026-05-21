@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Events - Chitkara Bites</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+    <style>
+        /* Events specific styles */
+        .event-banner {
+            background: linear-gradient(rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0.8)), url('https://images.unsplash.com/photo-1540575467063-178a50c2df87?q=80&w=2000&auto=format&fit=crop') center/cover no-repeat;
+            padding: 100px 0;
+            text-align: center;
+            color: var(--white);
+            margin-top: 70px;
+        }
+        .event-banner h1 {
+            font-size: 3.5rem;
+            margin-bottom: 15px;
+            color: var(--white);
+        }
+        .event-banner p {
+            font-size: 1.2rem;
+            max-width: 600px;
+            margin: 0 auto;
+            opacity: 0.9;
+        }
+        
+        .event-card {
+            display: flex;
+            background: var(--surface);
+            border-radius: var(--border-radius-lg);
+            border: 1px solid var(--border);
+            overflow: hidden;
+            box-shadow: var(--shadow-md);
+            transition: transform var(--transition-normal);
+            margin-bottom: 30px;
+        }
+        .event-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-hover);
+        }
+        .event-img {
+            width: 40%;
+            object-fit: cover;
+        }
+        .event-content {
+            padding: 30px;
+            width: 60%;
+            display: flex;
+            flex-direction: column;
+        }
+        .event-date {
+            color: var(--primary);
+            font-weight: bold;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 10px;
+        }
+        .event-title {
+            font-size: 1.8rem;
+            margin-bottom: 10px;
+        }
+        .event-desc {
+            color: var(--text-light);
+            margin-bottom: 20px;
+            line-height: 1.6;
+        }
+        .event-footer {
+            margin-top: auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .event-card {
+                flex-direction: column;
+            }
+            .event-img {
+                width: 100%;
+                height: 200px;
+            }
+            .event-content {
+                width: 100%;
+            }
+            .event-banner h1 {
+                font-size: 2.5rem;
+            }
+        }
+
+        /* Modal Styles */
+        .event-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(8px);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1001;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        .event-modal.show {
+            display: flex;
+            opacity: 1;
+        }
+        .event-modal-content {
+            background: var(--surface);
+            border-radius: var(--border-radius-lg);
+            border: 1px solid var(--border);
+            max-width: 650px;
+            width: 90%;
+            overflow: hidden;
+            box-shadow: var(--shadow-lg);
+            transform: scale(0.8);
+            transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+            position: relative;
+        }
+        .event-modal.show .event-modal-content {
+            transform: scale(1);
+        }
+        .modal-close-btn {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: rgba(255, 255, 255, 0.9);
+            border: none;
+            border-radius: 50%;
+            width: 35px;
+            height: 35px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            color: var(--text-dark);
+            font-size: 1.1rem;
+            transition: all var(--transition-fast);
+            z-index: 10;
+        }
+        .modal-close-btn:hover {
+            background: var(--primary);
+            color: var(--white);
+        }
+        .modal-banner {
+            height: 220px;
+            object-fit: cover;
+            width: 100%;
+        }
+        .modal-body {
+            padding: 30px;
+        }
+        .modal-title {
+            font-size: 1.8rem;
+            color: var(--text-dark);
+            margin-bottom: 15px;
+        }
+        .modal-meta-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-bottom: 20px;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 20px;
+        }
+        .modal-meta-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--text-light);
+            font-size: 0.95rem;
+        }
+        .modal-meta-item i {
+            color: var(--primary);
+            font-size: 1.2rem;
+            width: 20px;
+            text-align: center;
+        }
+        .modal-meta-item strong {
+            display: block;
+            color: var(--text-dark);
+            font-size: 0.85rem;
+        }
+        .modal-section-title {
+            font-size: 1.1rem;
+            color: var(--text-dark);
+            margin-bottom: 12px;
+            font-weight: 600;
+        }
+        .modal-highlights {
+            margin-bottom: 20px;
+            padding-left: 20px;
+        }
+        .modal-highlights li {
+            list-style-type: disc;
+            margin-bottom: 8px;
+            color: var(--text-light);
+            font-size: 0.9rem;
+            line-height: 1.5;
+        }
+        .modal-promo-box {
+            background: var(--primary-light);
+            border-left: 4px solid var(--primary);
+            padding: 15px;
+            border-radius: var(--border-radius-sm);
+            margin-bottom: 25px;
+            color: var(--text-dark);
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 0.95rem;
+        }
+        .modal-promo-box i {
+            color: var(--primary);
+            font-size: 1.3rem;
+        }
+        .modal-footer {
+            display: flex;
+            gap: 15px;
+        }
+        
+        @media (max-width: 576px) {
+            .modal-meta-grid {
+                grid-template-columns: 1fr;
+            }
+            .modal-body {
+                padding: 20px;
+            }
+            .modal-title {
+                font-size: 1.4rem;
+            }
+            .modal-footer {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navbar -->
+    <nav id="navbar" class="navbar">
+        <div class="container nav-container">
+            <a href="index.html" class="logo">
+                <i class="fas fa-utensils"></i> Chitkara Bites
+            </a>
+            
+            <ul class="nav-links" id="navLinks">
+                <li><a href="index.html" class="nav-link">Home</a></li>
+                <li><a href="menu.html" class="nav-link">Menu</a></li>
+                <li><a href="specials.html" class="nav-link">Specials</a></li>
+                <li><a href="outlets.html" class="nav-link">Outlets</a></li>
+                <li><a href="contact.html" class="nav-link">Contact</a></li>
+            </ul>
+
+            <div class="nav-actions">
+                <button id="themeToggle" class="btn-icon">
+                    <i class="fas fa-moon"></i>
+                </button>
+                <a href="menu.html" class="cart-icon-wrapper btn-icon">
+                    <i class="fas fa-shopping-cart"></i>
+                    <span id="cartBadge" class="cart-badge" style="display: none;">0</span>
+                </a>
+                <button id="mobileMenuBtn" class="mobile-menu-btn">
+                    <i class="fas fa-bars"></i>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Banner -->
+    <div class="event-banner animate-fade-in">
+        <div class="container">
+            <div class="badge badge-primary" style="margin-bottom: 15px;">Happening Now & Upcoming</div>
+            <h1>Campus Food Events</h1>
+            <p>Discover exciting food festivals, midnight specials, and exclusive events happening at Chitkara University.</p>
+        </div>
+    </div>
+
+    <!-- Current Events -->
+    <section class="section">
+        <div class="container">
+            <h2 class="section-title" style="text-align: left; margin-bottom: 40px;">Current Events <span class="badge badge-success" style="vertical-align: middle;">Live</span></h2>
+            
+            <!-- Event 1 -->
+            <div class="event-card animate-fade-in delay-100">
+                <img src="https://images.unsplash.com/photo-1555939594-58d7cb561ad1?w=800" alt="Tech Fest Food Carnival" class="event-img">
+                <div class="event-content">
+                    <div class="event-date">Oct 20 - Oct 22, 2026</div>
+                    <h2 class="event-title">Tech Fest Food Carnival</h2>
+                    <p class="event-desc">Experience a culinary adventure alongside the annual Tech Fest! We've set up 15+ exclusive food stalls serving global cuisines. Try the limited-edition "Hacker's Delight Combo" and "Debugging Coffee" available only during these three days.</p>
+                    <div class="event-footer">
+                        <span class="text-light"><i class="fas fa-map-marker-alt text-primary"></i> Main Ground & Square</span>
+                        <a href="menu.html" class="btn btn-primary">Order Special Menu</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Event 2 -->
+            <div class="event-card animate-fade-in delay-200">
+                <img src="https://images.unsplash.com/photo-1514361892635-6b07e31e75f9?w=800" alt="Diwali Special Meal" class="event-img">
+                <div class="event-content">
+                    <div class="event-date">Oct 18 - Oct 25, 2026</div>
+                    <h2 class="event-title">Festive Thali Week</h2>
+                    <p class="event-desc">Celebrate the festival of lights with our grand Festive Thali. Enjoy an unlimited buffet of traditional sweets, rich curries, and freshly baked breads. Special seating arrangements and festive decor await you at the main cafeteria.</p>
+                    <div class="event-footer">
+                        <span class="text-light"><i class="fas fa-map-marker-alt text-primary"></i> Main Cafeteria</span>
+                        <a href="menu.html" class="btn btn-primary">Book a Table</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Upcoming Events -->
+    <section class="section" style="background: var(--surface);">
+        <div class="container">
+            <div style="text-align: center; margin-bottom: 50px;">
+                <h2 style="font-size: 2.5rem; color: var(--text-dark); margin-bottom: 15px; font-weight: 700;">Upcoming Campus Food Events</h2>
+                <p style="color: var(--text-light); font-size: 1.1rem;">Join us for exciting food festivals and limited-time offers.</p>
+            </div>
+            
+            <div class="grid grid-cols-3 gap-6">
+                <!-- Upcoming Event 1 -->
+                <div class="glass-card animate-fade-in delay-100" style="display: flex; flex-direction: column; height: 100%;">
+                    <div class="card-img-wrapper" style="margin: -24px -24px 20px -24px; border-radius: 0;">
+                        <img src="https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=500" alt="Burger Fest" style="height: 220px;">
+                        <div class="badge" style="position: absolute; top: 15px; left: 15px; z-index: 2; background-color: var(--primary); color: white; padding: 6px 12px; font-size: 0.9rem; border-radius: 4px;">Oct 15</div>
+                    </div>
+                    <div style="flex-grow: 1; display: flex; flex-direction: column;">
+                        <h3 style="font-size: 1.25rem; color: var(--text-dark); margin-bottom: 12px;">Burger Fest 2026</h3>
+                        <p style="color: var(--text-light); margin-bottom: 25px; line-height: 1.6; font-size: 0.95rem; flex-grow: 1;">Experience the biggest burger carnival with 50% off on all double patty burgers.</p>
+                        <button class="btn btn-primary explore-event-btn" data-event="burger" style="width: 100%; justify-content: center;">Explore Event</button>
+                    </div>
+                </div>
+
+                <!-- Upcoming Event 2 -->
+                <div class="glass-card animate-fade-in delay-200" style="display: flex; flex-direction: column; height: 100%;">
+                    <div class="card-img-wrapper" style="margin: -24px -24px 20px -24px; border-radius: 0;">
+                        <img src="https://images.unsplash.com/photo-1513104890138-7c749659a591?w=500" alt="Pizza Party" style="height: 220px;">
+                        <div class="badge" style="position: absolute; top: 15px; left: 15px; z-index: 2; background-color: var(--primary); color: white; padding: 6px 12px; font-size: 0.9rem; border-radius: 4px;">Oct 20</div>
+                    </div>
+                    <div style="flex-grow: 1; display: flex; flex-direction: column;">
+                        <h3 style="font-size: 1.25rem; color: var(--text-dark); margin-bottom: 12px;">Midnight Pizza Party</h3>
+                        <p style="color: var(--text-light); margin-bottom: 25px; line-height: 1.6; font-size: 0.95rem; flex-grow: 1;">Late night coding session? Grab any large pizza for the price of medium from 10PM to 2AM.</p>
+                        <button class="btn btn-primary explore-event-btn" data-event="pizza" style="width: 100%; justify-content: center;">Explore Event</button>
+                    </div>
+                </div>
+
+                <!-- Upcoming Event 3 -->
+                <div class="glass-card animate-fade-in delay-300" style="display: flex; flex-direction: column; height: 100%;">
+                    <div class="card-img-wrapper" style="margin: -24px -24px 20px -24px; border-radius: 0;">
+                        <img src="https://images.unsplash.com/photo-1498050108023-c5249f4df085?w=500" alt="Coffee and Coding" style="height: 220px;">
+                        <div class="badge" style="position: absolute; top: 15px; left: 15px; z-index: 2; background-color: var(--primary); color: white; padding: 6px 12px; font-size: 0.9rem; border-radius: 4px;">Oct 25</div>
+                    </div>
+                    <div style="flex-grow: 1; display: flex; flex-direction: column;">
+                        <h3 style="font-size: 1.25rem; color: var(--text-dark); margin-bottom: 12px;">Coffee & Coding Night</h3>
+                        <p style="color: var(--text-light); margin-bottom: 25px; line-height: 1.6; font-size: 0.95rem; flex-grow: 1;">Free unlimited coffee refills at Cafe Corner for all CSE department students tonight.</p>
+                        <button class="btn btn-primary explore-event-btn" data-event="coffee" style="width: 100%; justify-content: center;">Explore Event</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Event Details Modal -->
+    <div id="eventModal" class="event-modal">
+        <div class="event-modal-content">
+            <button class="modal-close-btn" id="modalCloseBtn">&times;</button>
+            <img src="" alt="Event Banner" class="modal-banner" id="modalImage">
+            <div class="modal-body">
+                <h2 class="modal-title" id="modalTitle"></h2>
+                
+                <div class="modal-meta-grid">
+                    <div class="modal-meta-item">
+                        <i class="far fa-calendar-alt"></i>
+                        <div>
+                            <strong>Date</strong>
+                            <div id="modalDate"></div>
+                        </div>
+                    </div>
+                    <div class="modal-meta-item">
+                        <i class="far fa-clock"></i>
+                        <div>
+                            <strong>Time</strong>
+                            <div id="modalTime"></div>
+                        </div>
+                    </div>
+                    <div class="modal-meta-item">
+                        <i class="fas fa-map-marker-alt"></i>
+                        <div>
+                            <strong>Venue</strong>
+                            <div id="modalLocation"></div>
+                        </div>
+                    </div>
+                    <div class="modal-meta-item">
+                        <i class="fas fa-ticket-alt"></i>
+                        <div>
+                            <strong>Entry</strong>
+                            <div>Free for Students</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <h3 class="modal-section-title">Event Highlights & Details</h3>
+                <ul class="modal-highlights" id="modalHighlights"></ul>
+                
+                <div class="modal-promo-box" id="modalPromo">
+                    <i class="fas fa-gift"></i>
+                    <div id="modalPromoText"></div>
+                </div>
+                
+                <div class="modal-footer">
+                    <button class="btn btn-primary" id="rsvpBtn" style="flex: 1;">RSVP & Get Pass</button>
+                    <button class="btn btn-outline" id="remindBtn" style="flex: 1;"><i class="far fa-bell"></i> Set Reminder</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <div class="footer-bottom" style="border-top: none; padding-top: 0;">
+                <p>&copy; 2026 Chitkara Bites. All Rights Reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+    <script>
+        const eventDetails = {
+            burger: {
+                title: "Burger Fest 2026",
+                date: "October 15, 2026",
+                time: "11:00 AM - 9:00 PM",
+                location: "Square Courtyard (Main Block)",
+                image: "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=800",
+                highlights: [
+                    "Savor 10+ custom-designed gourmet burgers crafted by top local university chefs.",
+                    "Participate in the legendary fast-eating burger showdown at 2:00 PM (Win a ₹500 food coupon!).",
+                    "Vegan, plant-based, and gluten-free patties prepared to perfection.",
+                    "Live student DJ music and dance arena keeping the vibe high from 4:00 PM onwards."
+                ],
+                promo: "Flat 50% OFF on all double patty burgers ordered using the Chitkara Bites app today!"
+            },
+            pizza: {
+                title: "Midnight Pizza Party",
+                date: "October 20, 2026",
+                time: "10:00 PM - 2:00 AM",
+                location: "Cafe Corner & Central Cafeteria",
+                image: "https://images.unsplash.com/photo-1513104890138-7c749659a591?w=800",
+                highlights: [
+                    "A late-night culinary party designed to fuel and destress you during semester exam weeks.",
+                    "Cozy, live acoustic music and guitar jams by fellow student musicians starting at 11:30 PM.",
+                    "Receive complimentary fresh golden garlic bread slices with every large pizza ordered.",
+                    "Board games arena, foosball, and video gaming zone open all night long for study breaks."
+                ],
+                promo: "Buy any Large Pizza and get it automatically for the price of a Medium size!"
+            },
+            coffee: {
+                title: "Coffee & Coding Night",
+                date: "October 25, 2026",
+                time: "9:00 PM - 3:00 AM",
+                location: "CSE Labs & Cafe Corner",
+                image: "https://images.unsplash.com/photo-1498050108023-c5249f4df085?w=800",
+                highlights: [
+                    "Co-organized with Chitkara University's official Web & Coding Clubs.",
+                    "Ergonomic, distraction-free hotdesking areas with high-speed Wi-Fi & multi-plug power boards.",
+                    "Experienced coding mentors and senior students on-floor to assist with debugging issues.",
+                    "Engaging midnight lightning talks about cutting-edge tech, Open Source, and dev roadmaps."
+                ],
+                promo: "Simply present your CSE Student ID card to claim FREE unlimited coffee refills all night long!"
+            }
+        };
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const modal = document.getElementById('eventModal');
+            const closeBtn = document.getElementById('modalCloseBtn');
+            const exploreBtns = document.querySelectorAll('.explore-event-btn');
+
+            exploreBtns.forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    const eventKey = btn.getAttribute('data-event');
+                    const data = eventDetails[eventKey];
+                    
+                    if (data) {
+                        document.getElementById('modalImage').src = data.image;
+                        document.getElementById('modalTitle').textContent = data.title;
+                        document.getElementById('modalDate').textContent = data.date;
+                        document.getElementById('modalTime').textContent = data.time;
+                        document.getElementById('modalLocation').textContent = data.location;
+                        document.getElementById('modalPromoText').textContent = data.promo;
+                        
+                        const highlightsList = document.getElementById('modalHighlights');
+                        highlightsList.innerHTML = '';
+                        data.highlights.forEach(h => {
+                            const li = document.createElement('li');
+                            li.textContent = h;
+                            highlightsList.appendChild(li);
+                        });
+                        
+                        modal.style.display = 'flex';
+                        setTimeout(() => modal.classList.add('show'), 10);
+                    }
+                });
+            });
+
+            const closeModalFunc = () => {
+                modal.classList.remove('show');
+                setTimeout(() => modal.style.display = 'none', 300);
+            };
+
+            closeBtn.addEventListener('click', closeModalFunc);
+            
+            modal.addEventListener('click', (e) => {
+                if (e.target === modal) {
+                    closeModalFunc();
+                }
+            });
+
+            document.getElementById('rsvpBtn').addEventListener('click', () => {
+                closeModalFunc();
+                if (typeof showToast === 'function') {
+                    showToast("RSVP Confirmed! A digital pass has been emailed to you.", "success");
+                } else {
+                    alert("RSVP Confirmed! A digital pass has been emailed to you.");
+                }
+            });
+
+            document.getElementById('remindBtn').addEventListener('click', () => {
+                closeModalFunc();
+                if (typeof showToast === 'function') {
+                    showToast("Reminder set! We'll notify you 1 hour before the event.", "info");
+                } else {
+                    alert("Reminder set! We'll notify you 1 hour before the event.");
+                }
+            });
+        });
+    </script>
+</body>
+</html>

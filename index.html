@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chitkara Bites - Modern Food Delivery</title>
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="style.css">
+    <style>
+        /* Homepage Specific Styles */
+        .hero-section {
+            height: 100vh;
+            background: linear-gradient(rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0.7)), url('https://www.chitkara.edu.in/wp-content/themes/chitkara/images/2026/about/Chitkara-University-Campus.webp') center/cover no-repeat;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            color: var(--white);
+            padding-top: 70px;
+        }
+        .hero-content h1 {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            color: var(--white);
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+        }
+        .hero-content h1 span {
+            color: var(--primary);
+        }
+        .hero-content p {
+            font-size: 1.2rem;
+            margin-bottom: 2rem;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            color: #f8f9fa;
+        }
+        
+        /* Category Styles */
+        .category-card {
+            text-align: center;
+            cursor: pointer;
+        }
+        .category-icon {
+            width: 80px;
+            height: 80px;
+            margin: 0 auto 1rem;
+            background: var(--primary-light);
+            color: var(--primary);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            transition: all var(--transition-normal);
+        }
+        .category-card:hover .category-icon {
+            background: var(--primary);
+            color: var(--white);
+            transform: scale(1.1) rotate(5deg);
+        }
+
+        /* Event Styles */
+        .event-card .event-date {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            background: var(--primary);
+            color: var(--white);
+            padding: 5px 15px;
+            border-radius: var(--border-radius-sm);
+            font-weight: bold;
+            z-index: 2;
+        }
+        
+        /* Gallery Styles */
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+        }
+        .gallery-item {
+            position: relative;
+            height: 250px;
+            border-radius: var(--border-radius-md);
+            overflow: hidden;
+        }
+        .gallery-item:nth-child(1) { grid-column: span 2; grid-row: span 2; height: 515px; }
+        .gallery-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s ease;
+        }
+        .gallery-item:hover img {
+            transform: scale(1.1);
+        }
+        .gallery-overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(0,0,0,0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transition: opacity var(--transition-normal);
+        }
+        .gallery-item:hover .gallery-overlay {
+            opacity: 1;
+        }
+        
+        @media (max-width: 768px) {
+            .hero-content h1 { font-size: 2.5rem; }
+            .gallery-grid { grid-template-columns: repeat(2, 1fr); }
+            .gallery-item:nth-child(1) { grid-column: span 1; grid-row: span 1; height: 250px; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Loader Overlay -->
+    <div id="loader" class="loader-overlay">
+        <div class="loader"></div>
+    </div>
+
+    <!-- Navbar -->
+    <nav id="navbar" class="navbar">
+        <div class="container nav-container">
+            <a href="index.html" class="logo">
+                <i class="fas fa-utensils"></i> Chitkara Bites
+            </a>
+            
+            <ul class="nav-links" id="navLinks">
+                <li><a href="index.html" class="nav-link active">Home</a></li>
+                <li><a href="menu.html" class="nav-link">Menu</a></li>
+                <li><a href="specials.html" class="nav-link">Specials</a></li>
+                <li><a href="outlets.html" class="nav-link">Outlets</a></li>
+                <li><a href="contact.html" class="nav-link">Contact</a></li>
+            </ul>
+
+            <div class="nav-actions">
+                <button id="themeToggle" class="btn-icon" aria-label="Toggle Dark Mode">
+                    <i class="fas fa-moon"></i>
+                </button>
+                <a href="menu.html" class="cart-icon-wrapper btn-icon">
+                    <i class="fas fa-shopping-cart"></i>
+                    <span id="cartBadge" class="cart-badge" style="display: none;">0</span>
+                </a>
+                <a href="dashboard.html" class="btn btn-outline" style="padding: 8px 16px;">
+                    <i class="fas fa-user"></i> Dashboard
+                </a>
+                <button id="mobileMenuBtn" class="mobile-menu-btn">
+                    <i class="fas fa-bars"></i>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero-section">
+        <div class="container animate-fade-in">
+            <div class="hero-content">
+                <h1>Hungry? <span>We got you!</span></h1>
+                <p>Order fresh, delicious meals directly from the Chitkara University Canteen. Skip the queue and enjoy premium food delivered to your favorite campus spot.</p>
+                <div class="flex justify-center gap-4">
+                    <a href="menu.html" class="btn btn-primary btn-lg" style="padding: 15px 30px; font-size: 1.1rem;">
+                        <i class="fas fa-hamburger"></i> Order Now
+                    </a>
+                    <a href="specials.html" class="btn btn-outline glass" style="padding: 15px 30px; font-size: 1.1rem; color: var(--white); border-color: var(--white);">
+                        <i class="fas fa-fire"></i> View Specials
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Popular Categories -->
+    <section class="section">
+        <div class="container">
+            <h2 class="section-title">Popular Outlets & Categories</h2>
+            <p class="section-subtitle">Explore the best food spots on campus.</p>
+            
+            <div class="grid grid-cols-3 gap-6" style="grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));">
+                <!-- Category 1 -->
+                <div class="glass-card category-card animate-fade-in delay-100">
+                    <div class="category-icon">
+                        <i class="fas fa-hamburger"></i>
+                    </div>
+                    <h3>Burger Hub</h3>
+                    <p class="text-light" style="margin: 10px 0;">Premium juicy burgers and crispy fries.</p>
+                    <a href="menu.html?category=Burger Hub" class="btn btn-outline" style="width: 100%; margin-top: 10px;">Explore Menu</a>
+                </div>
+                <!-- Category 2 -->
+                <div class="glass-card category-card animate-fade-in delay-200">
+                    <div class="category-icon">
+                        <i class="fas fa-pizza-slice"></i>
+                    </div>
+                    <h3>Pizza Point</h3>
+                    <p class="text-light" style="margin: 10px 0;">Authentic wood-fired pizzas with extra cheese.</p>
+                    <a href="menu.html?category=Pizza Point" class="btn btn-outline" style="width: 100%; margin-top: 10px;">Explore Menu</a>
+                </div>
+                <!-- Category 3 -->
+                <div class="glass-card category-card animate-fade-in delay-300">
+                    <div class="category-icon">
+                        <i class="fas fa-pepper-hot"></i>
+                    </div>
+                    <h3>South Express</h3>
+                    <p class="text-light" style="margin: 10px 0;">Traditional South Indian dosas and idlis.</p>
+                    <a href="menu.html?category=South Express" class="btn btn-outline" style="width: 100%; margin-top: 10px;">Explore Menu</a>
+                </div>
+                <!-- Category 4 -->
+                <div class="glass-card category-card animate-fade-in delay-100">
+                    <div class="category-icon">
+                        <i class="fas fa-coffee"></i>
+                    </div>
+                    <h3>Cafe Corner</h3>
+                    <p class="text-light" style="margin: 10px 0;">Aromatic coffee, shakes, and quick bites.</p>
+                    <a href="menu.html?category=Cafe Corner" class="btn btn-outline" style="width: 100%; margin-top: 10px;">Explore Menu</a>
+                </div>
+                <!-- Category 5 -->
+                <div class="glass-card category-card animate-fade-in delay-200">
+                    <div class="category-icon">
+                        <i class="fas fa-bowl-rice"></i>
+                    </div>
+                    <h3>Punjab Rasoi</h3>
+                    <p class="text-light" style="margin: 10px 0;">Hearty North Indian meals and thalis.</p>
+                    <a href="menu.html?category=Punjab Rasoi" class="btn btn-outline" style="width: 100%; margin-top: 10px;">Explore Menu</a>
+                </div>
+                <!-- Category 6 -->
+                <div class="glass-card category-card animate-fade-in delay-300">
+                    <div class="category-icon">
+                        <i class="fas fa-leaf"></i>
+                    </div>
+                    <h3>Health Bowl</h3>
+                    <p class="text-light" style="margin: 10px 0;">Nutritious salads, smoothies, and diet food.</p>
+                    <a href="menu.html?category=Health Bowl" class="btn btn-outline" style="width: 100%; margin-top: 10px;">Explore Menu</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Upcoming Events Section -->
+    <section class="section" style="background-color: var(--surface);">
+        <div class="container">
+            <h2 class="section-title">Upcoming Campus Food Events</h2>
+            <p class="section-subtitle">Join us for exciting food festivals and limited-time offers.</p>
+            
+            <div class="grid grid-cols-3 gap-6">
+                <!-- Event 1 -->
+                <div class="glass-card event-card p-0 animate-fade-in delay-100">
+                    <div class="card-img-wrapper" style="margin: -24px -24px 20px -24px; border-radius: var(--border-radius-lg) var(--border-radius-lg) 0 0;">
+                        <span class="event-date">Oct 15</span>
+                        <img src="https://images.unsplash.com/photo-1550547660-d9450f859349?q=80&w=1965&auto=format&fit=crop" alt="Burger Fest">
+                    </div>
+                    <h3>Burger Fest 2026</h3>
+                    <p class="text-light" style="margin: 10px 0 20px;">Experience the biggest burger carnival with 50% off on all double patty burgers.</p>
+                    <a href="event.html" class="btn btn-primary" style="width: 100%;">Explore Event</a>
+                </div>
+                <!-- Event 2 -->
+                <div class="glass-card event-card p-0 animate-fade-in delay-200">
+                    <div class="card-img-wrapper" style="margin: -24px -24px 20px -24px; border-radius: var(--border-radius-lg) var(--border-radius-lg) 0 0;">
+                        <span class="event-date">Oct 20</span>
+                        <img src="https://images.unsplash.com/photo-1513104890138-7c749659a591?q=80&w=2070&auto=format&fit=crop" alt="Pizza Party">
+                    </div>
+                    <h3>Midnight Pizza Party</h3>
+                    <p class="text-light" style="margin: 10px 0 20px;">Late night coding session? Grab any large pizza for the price of medium from 10PM to 2AM.</p>
+                    <a href="event.html" class="btn btn-primary" style="width: 100%;">Explore Event</a>
+                </div>
+                <!-- Event 3 -->
+                <div class="glass-card event-card p-0 animate-fade-in delay-300">
+                    <div class="card-img-wrapper" style="margin: -24px -24px 20px -24px; border-radius: var(--border-radius-lg) var(--border-radius-lg) 0 0;">
+                        <span class="event-date">Oct 25</span>
+                        <img src="https://thfvnext.bing.com/th/id/OIP.euwQB7JmkUImOsrey_zL9gHaHa?w=181&h=181&c=7&r=0&o=7&cb=thfvnextfalcon&dpr=1.1&pid=1.7&rm=3" alt="Coffee & Coding">
+                    </div>
+                    <h3>Coffee & Coding Night</h3>
+                    <p class="text-light" style="margin: 10px 0 20px;">Free unlimited coffee refills at Cafe Corner for all CSE department students tonight.</p>
+                    <a href="event.html" class="btn btn-primary" style="width: 100%;">Explore Event</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Gallery Section -->
+    <section class="section">
+        <div class="container">
+            <h2 class="section-title">Food Gallery</h2>
+            <p class="section-subtitle">A glimpse of what's cooking in Chitkara Bites.</p>
+            
+            <div class="gallery-grid">
+                <div class="gallery-item animate-fade-in delay-100">
+                    <img src="https://www.chitkara.edu.in/blogs/wp-content/uploads/2021/11/BACK-TO-SQUARE.jpg" alt="Gallery">
+                    <div class="gallery-overlay">
+                        <i class="fab fa-instagram text-white" style="font-size: 2rem;"></i>
+                    </div>
+                </div>
+                <div class="gallery-item animate-fade-in delay-200">
+                    <img src="https://images.unsplash.com/photo-1568901346375-23c9450c58cd?q=80&w=1899&auto=format&fit=crop" alt="Gallery">
+                    <div class="gallery-overlay"><i class="fab fa-instagram text-white" style="font-size: 2rem;"></i></div>
+                </div>
+                <div class="gallery-item animate-fade-in delay-300">
+                    <img src="https://images.unsplash.com/photo-1551024601-bec78aea704b?q=80&w=1964&auto=format&fit=crop" alt="Gallery">
+                    <div class="gallery-overlay"><i class="fab fa-instagram text-white" style="font-size: 2rem;"></i></div>
+                </div>
+                <div class="gallery-item animate-fade-in delay-200">
+                    <img src="https://images.unsplash.com/photo-1512621776951-a57141f2eefd?q=80&w=2070&auto=format&fit=crop" alt="Gallery">
+                    <div class="gallery-overlay"><i class="fab fa-instagram text-white" style="font-size: 2rem;"></i></div>
+                </div>
+                <div class="gallery-item animate-fade-in delay-300">
+                    <img src="https://images.unsplash.com/photo-1473093295043-cdd812d0e601?q=80&w=2070&auto=format&fit=crop" alt="Gallery">
+                    <div class="gallery-overlay"><i class="fab fa-instagram text-white" style="font-size: 2rem;"></i></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <div class="footer-grid">
+                <div>
+                    <h3 class="logo" style="margin-bottom: 1rem;">
+                        <i class="fas fa-utensils"></i> Chitkara Bites
+                    </h3>
+                    <p class="text-light" style="margin-bottom: 1.5rem;">The official food ordering portal for Chitkara University students and faculty. Delivering hot meals with a smile.</p>
+                    <div class="social-links">
+                        <a href="https://facebook.com" class="btn-icon" target="_blank"><i class="fab fa-facebook-f"></i></a>
+                        <a href="https://twitter.com" class="btn-icon" target="_blank"><i class="fab fa-twitter"></i></a>
+                        <a href="https://instagram.com" class="btn-icon" target="_blank"><i class="fab fa-instagram"></i></a>
+                    </div>
+                </div>
+                <div>
+                    <h4 class="footer-title">Quick Links</h4>
+                    <ul class="footer-links">
+                        <li><a href="index.html">Home</a></li>
+                        <li><a href="menu.html">Explore Menu</a></li>
+                        <li><a href="specials.html">Today's Specials</a></li>
+                        <li><a href="outlets.html">All Outlets</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="footer-title">Support</h4>
+                    <ul class="footer-links">
+                        <li><a href="contact.html">Contact Us</a></li>
+                        <li><a href="contact.html#faq">FAQ</a></li>
+                        <li><a href="terms.html">Terms of Service</a></li>
+                        <li><a href="privacy.html">Privacy Policy</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="footer-title">Contact Info</h4>
+                    <ul class="footer-links text-light">
+                        <li style="display: flex; gap: 10px; align-items: start;">
+                            <i class="fas fa-map-marker-alt" style="margin-top: 5px; color: var(--primary);"></i> 
+                            <span>Chitkara University, Punjab Campus, Rajpura</span>
+                        </li>
+                        <li style="display: flex; gap: 10px; align-items: center;">
+                            <i class="fas fa-phone" style="color: var(--primary);"></i> 
+                            <span>+91 98765 43210</span>
+                        </li>
+                        <li style="display: flex; gap: 10px; align-items: center;">
+                            <i class="fas fa-envelope" style="color: var(--primary);"></i> 
+                            <span>canteen@chitkara.edu.in</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2026 Chitkara Bites. All Rights Reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Floating Chatbot Button -->
+    <button id="chatbotBtn" class="chatbot-btn" aria-label="Open Chatbot">
+        <i class="fas fa-comment-dots"></i>
+    </button>
+
+    <script src="script.js"></script>
+</body>
+</html>

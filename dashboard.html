@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Dashboard - Chitkara Bites</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+    <style>
+        /* Dashboard Layout */
+        body {
+            background-color: var(--surface);
+        }
+        .dashboard-container {
+            display: flex;
+            margin-top: 70px;
+            min-height: calc(100vh - 70px);
+        }
+        
+        /* Sidebar */
+        .dash-sidebar {
+            width: 280px;
+            background: var(--background);
+            border-right: 1px solid var(--border);
+            padding: 30px 20px;
+            position: fixed;
+            height: calc(100vh - 70px);
+            overflow-y: auto;
+        }
+        .user-profile-sm {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid var(--border);
+        }
+        .user-avatar {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 4px solid var(--primary-light);
+            margin: 0 auto 15px;
+            box-shadow: var(--shadow-md);
+        }
+        .dash-nav {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .dash-nav-item {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 12px 20px;
+            border-radius: var(--border-radius-md);
+            color: var(--text-light);
+            transition: all var(--transition-fast);
+            font-weight: 500;
+            cursor: pointer;
+        }
+        .dash-nav-item:hover, .dash-nav-item.active {
+            background: var(--primary-light);
+            color: var(--primary);
+        }
+
+        /* Main Content */
+        .dash-main {
+            flex: 1;
+            margin-left: 280px;
+            padding: 40px;
+            max-width: 1200px;
+        }
+        .dash-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+        .dash-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 25px;
+            margin-bottom: 25px;
+        }
+        
+        /* Dashboard Cards */
+        .stat-card {
+            padding: 25px;
+            border-radius: var(--border-radius-lg);
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            color: var(--white);
+            box-shadow: var(--shadow-md);
+        }
+        .stat-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+        }
+        .stat-info h3 {
+            font-size: 2rem;
+            margin-bottom: 5px;
+            color: var(--white);
+        }
+        .stat-info p {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+
+        /* Order Tracking */
+        .tracking-card {
+            grid-column: span 2;
+        }
+        .progress-track {
+            display: flex;
+            justify-content: space-between;
+            position: relative;
+            margin: 40px 0 20px;
+        }
+        .progress-track::before {
+            content: '';
+            position: absolute;
+            top: 15px;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: var(--border);
+            z-index: 1;
+        }
+        .progress-bar-fill {
+            position: absolute;
+            top: 15px;
+            left: 0;
+            width: 50%; /* Adjust for progress */
+            height: 4px;
+            background: var(--success);
+            z-index: 1;
+            transition: width 1s ease-in-out;
+        }
+        .progress-step {
+            position: relative;
+            z-index: 2;
+            text-align: center;
+            width: 80px;
+        }
+        .step-icon {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            background: var(--surface);
+            border: 3px solid var(--border);
+            margin: 0 auto 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-light);
+            font-size: 0.9rem;
+            transition: all var(--transition-normal);
+        }
+        .progress-step.active .step-icon, .progress-step.completed .step-icon {
+            border-color: var(--success);
+            background: var(--success);
+            color: var(--white);
+        }
+        .progress-step.active .step-icon {
+            box-shadow: 0 0 0 5px rgba(42, 157, 143, 0.2);
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(42, 157, 143, 0.4); }
+            70% { box-shadow: 0 0 0 10px rgba(42, 157, 143, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(42, 157, 143, 0); }
+        }
+        .step-label {
+            font-size: 0.8rem;
+            font-weight: 500;
+            color: var(--text-dark);
+        }
+
+        /* Recent Orders List */
+        .order-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        .order-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            border: 1px solid var(--border);
+            border-radius: var(--border-radius-md);
+            transition: all var(--transition-fast);
+        }
+        .order-item:hover {
+            border-color: var(--primary-light);
+            background: var(--surface);
+        }
+
+        .dash-tab {
+            display: none;
+            animation: fadeIn 0.4s ease forwards;
+        }
+        .dash-tab.active {
+            display: block;
+        }
+
+        /* Responsive */
+        @media (max-width: 992px) {
+            .dash-sidebar {
+                transform: translateX(-100%);
+                z-index: 1000;
+                transition: transform 0.3s ease;
+            }
+            .dash-sidebar.show {
+                transform: translateX(0);
+            }
+            .dash-main {
+                margin-left: 0;
+                padding: 20px;
+            }
+            .dash-grid {
+                grid-template-columns: 1fr;
+            }
+            .tracking-card {
+                grid-column: span 1;
+            }
+            .mobile-dash-toggle {
+                display: block;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navbar -->
+    <nav id="navbar" class="navbar" style="background: var(--background); box-shadow: var(--shadow-sm);">
+        <div class="container nav-container" style="max-width: 100%; padding: 0 20px;">
+            <a href="index.html" class="logo">
+                <i class="fas fa-utensils"></i> Chitkara Bites
+            </a>
+            
+            <div class="nav-actions">
+                <button id="themeToggle" class="btn-icon">
+                    <i class="fas fa-moon"></i>
+                </button>
+                <div class="btn-icon" style="position: relative; cursor: pointer;" onclick="showToast('You have 2 new notifications', 'info')">
+                    <i class="fas fa-bell"></i>
+                    <span class="cart-badge" style="background: var(--warning);">2</span>
+                </div>
+                <div style="position: relative;">
+                    <button id="topDropdownBtn" class="btn-icon">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                    <div id="topDropdownMenu" class="glass-card" style="display: none; position: absolute; right: 0; top: 50px; width: 180px; padding: 10px; z-index: 1000;">
+                        <div class="dash-nav-item" onclick="window.location.href='index.html'" style="padding: 10px; cursor: pointer;"><i class="fas fa-home"></i> Main Page</div>
+                        <div class="dash-nav-item" onclick="window.location.href='login.html'" style="padding: 10px; cursor: pointer; color: var(--primary);"><i class="fas fa-sign-out-alt"></i> Logout</div>
+                    </div>
+                </div>
+                <button id="mobileDashBtn" class="mobile-menu-btn" style="display: none;">
+                    <i class="fas fa-bars"></i>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="dashboard-container">
+        <!-- Sidebar -->
+        <aside class="dash-sidebar" id="dashSidebar">
+            <div class="user-profile-sm animate-fade-in">
+                <img src="https://static.vecteezy.com/system/resources/thumbnails/063/405/498/small_2x/happy-young-female-student-holding-book-at-transparent-background-png.png" alt="Student" class="user-avatar">
+                <h3 style="margin-bottom: 5px;">Riya Sharma</h3>
+                <p class="text-light" style="font-size: 0.9rem;">B.Tech CSE - 3rd Year</p>
+                <div class="badge badge-primary" style="margin-top: 10px;">Gold Member</div>
+            </div>
+            
+            <nav class="dash-nav animate-fade-in delay-100">
+                <div class="dash-nav-item active" onclick="switchTab(event, 'tab-overview')"><i class="fas fa-home"></i> Overview</div>
+                <div class="dash-nav-item" onclick="switchTab(event, 'tab-orders')"><i class="fas fa-box"></i> My Orders</div>
+                <div class="dash-nav-item" onclick="switchTab(event, 'tab-favorites')"><i class="fas fa-heart"></i> Favorites</div>
+                <div class="dash-nav-item" onclick="switchTab(event, 'tab-rewards')"><i class="fas fa-gift"></i> Rewards</div>
+                <div class="dash-nav-item" onclick="switchTab(event, 'tab-analytics')"><i class="fas fa-chart-pie"></i> Analytics</div>
+                <div class="dash-nav-item" onclick="switchTab(event, 'tab-settings')"><i class="fas fa-cog"></i> Settings</div>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="dash-main">
+            <div id="tab-overview" class="dash-tab active">
+                <div class="dash-header animate-fade-in">
+                <div>
+                    <h1>Welcome back, Riya! <span style="font-size: 1.5rem;">👋</span></h1>
+                    <p class="text-light">Here is what's happening with your canteen account today.</p>
+                </div>
+                <a href="menu.html" class="btn btn-primary"><i class="fas fa-plus"></i> New Order</a>
+            </div>
+
+            <!-- Top Stats -->
+            <div class="dash-grid animate-fade-in delay-100">
+                <div class="stat-card" style="background: linear-gradient(135deg, var(--primary), #9d0208);">
+                    <div class="stat-icon"><i class="fas fa-shopping-bag"></i></div>
+                    <div class="stat-info">
+                        <h3>12</h3>
+                        <p>Orders This Month</p>
+                    </div>
+                </div>
+                <div class="stat-card" style="background: linear-gradient(135deg, var(--secondary), #1d3557);">
+                    <div class="stat-icon"><i class="fas fa-star"></i></div>
+                    <div class="stat-info">
+                        <h3>450</h3>
+                        <p>Reward Points</p>
+                    </div>
+                </div>
+                <div class="stat-card" style="background: linear-gradient(135deg, var(--success), #1b4332);">
+                    <div class="stat-icon"><i class="fas fa-wallet"></i></div>
+                    <div class="stat-info">
+                        <h3>₹1,250</h3>
+                        <p>Saved via Offers</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="dash-grid">
+                <!-- Active Order Tracking -->
+                <div class="glass-card tracking-card animate-fade-in delay-200">
+                    <div class="flex justify-between items-center" style="margin-bottom: 20px;">
+                        <h2 style="font-size: 1.5rem;">Active Order <span class="badge badge-primary">#ORD-9821</span></h2>
+                        <span class="text-light"><i class="fas fa-clock"></i> ETA: 15 mins</span>
+                    </div>
+                    
+                    <div class="flex items-center gap-4" style="padding: 15px; background: var(--surface); border-radius: var(--border-radius-md); border: 1px solid var(--border);">
+                        <img src="https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=100" alt="Burger" style="width: 60px; height: 60px; border-radius: 8px; object-fit: cover;">
+                        <div>
+                            <h4 style="margin-bottom: 5px;">Classic Chicken Burger + Fries</h4>
+                            <p class="text-light" style="font-size: 0.9rem;">From: Burger Hub</p>
+                        </div>
+                        <div style="margin-left: auto; text-align: right;">
+                            <div style="font-weight: bold; color: var(--primary);">₹180.00</div>
+                            <span class="badge badge-warning" style="margin-top: 5px;">Paid</span>
+                        </div>
+                    </div>
+
+                    <div class="progress-track">
+                        <div class="progress-bar-fill" style="width: 50%;"></div>
+                        <div class="progress-step completed">
+                            <div class="step-icon"><i class="fas fa-check"></i></div>
+                            <div class="step-label">Placed</div>
+                        </div>
+                        <div class="progress-step completed">
+                            <div class="step-icon"><i class="fas fa-fire"></i></div>
+                            <div class="step-label">Preparing</div>
+                        </div>
+                        <div class="progress-step active">
+                            <div class="step-icon"><i class="fas fa-box"></i></div>
+                            <div class="step-label">Ready</div>
+                        </div>
+                        <div class="progress-step">
+                            <div class="step-icon"><i class="fas fa-smile"></i></div>
+                            <div class="step-label">Picked Up</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recommended -->
+                <div class="glass-card animate-fade-in delay-300">
+                    <h2 style="font-size: 1.5rem; margin-bottom: 20px;">Recommended for You</h2>
+                    <div style="text-align: center; padding-bottom: 10px;">
+                        <img src="https://thfvnext.bing.com/th/id/OIP.pJmjTTZoO_j0ujl06k3J2gHaLH?w=198&h=297&c=7&r=0&o=7&cb=thfvnextfalcon&dpr=1.1&pid=1.7&rm=3" alt="Coffee" style="width: 100%; height: 150px; object-fit: cover; border-radius: var(--border-radius-md); margin-bottom: 15px;">
+                        <h4>Cold Coffee with Ice Cream</h4>
+                        <p class="text-light" style="font-size: 0.9rem; margin: 5px 0 15px;">Based on your frequent orders</p>
+                        <button class="btn btn-outline" style="width: 100%;" onclick="addToCart('rec-1', 'Cold Coffee with Ice Cream', 110, 'https://images.unsplash.com/photo-1461023058943-0708e5223832?w=300')"><i class="fas fa-plus"></i> Add to Cart (₹110)</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Orders -->
+            <div class="glass-card animate-fade-in delay-200">
+                <div class="flex justify-between items-center" style="margin-bottom: 20px;">
+                    <h2 style="font-size: 1.5rem;">Recent Orders</h2>
+                    <a href="menu.html" class="text-primary" style="font-weight: 500;">View All</a>
+                </div>
+                
+                <div class="order-list">
+                    <div class="order-item">
+                        <div class="flex items-center gap-4">
+                            <div class="btn-icon" style="background: var(--primary-light); color: var(--primary);"><i class="fas fa-pizza-slice"></i></div>
+                            <div>
+                                <h4 style="margin-bottom: 3px;">Paneer Tikka Pizza</h4>
+                                <p class="text-light" style="font-size: 0.85rem;">Oct 12, 2026 • 2:30 PM</p>
+                            </div>
+                        </div>
+                        <div style="text-align: right;">
+                            <div style="font-weight: bold;">₹250.00</div>
+                            <span class="badge badge-success" style="margin-top: 5px;">Completed</span>
+                        </div>
+                    </div>
+                    
+                    <div class="order-item">
+                        <div class="flex items-center gap-4">
+                            <div class="btn-icon" style="background: var(--primary-light); color: var(--primary);"><i class="fas fa-bowl-rice"></i></div>
+                            <div>
+                                <h4 style="margin-bottom: 3px;">Desi Thali Special</h4>
+                                <p class="text-light" style="font-size: 0.85rem;">Oct 10, 2026 • 1:15 PM</p>
+                            </div>
+                        </div>
+                        <div style="text-align: right;">
+                            <div style="font-weight: bold;">₹180.00</div>
+                            <span class="badge badge-success" style="margin-top: 5px;">Completed</span>
+                        </div>
+                    </div>
+                    
+                    <div class="order-item">
+                        <div class="flex items-center gap-4">
+                            <div class="btn-icon" style="background: var(--primary-light); color: var(--primary);"><i class="fas fa-coffee"></i></div>
+                            <div>
+                                <h4 style="margin-bottom: 3px;">2x Cold Coffee</h4>
+                                <p class="text-light" style="font-size: 0.85rem;">Oct 08, 2026 • 4:45 PM</p>
+                            </div>
+                        </div>
+                        <div style="text-align: right;">
+                            <div style="font-weight: bold;">₹160.00</div>
+                            <span class="badge badge-success" style="margin-top: 5px;">Completed</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            </div>
+            
+            <!-- My Orders Tab -->
+            <div id="tab-orders" class="dash-tab">
+                <div class="dash-header animate-fade-in">
+                    <div>
+                        <h1>My Orders <i class="fas fa-box text-primary"></i></h1>
+                        <p class="text-light">Track your active orders and view past history.</p>
+                    </div>
+                </div>
+                <div class="glass-card animate-fade-in delay-100">
+                    <h2 style="font-size: 1.5rem; margin-bottom: 20px;">Active Orders</h2>
+                    <div class="order-list">
+                        <div class="order-item" style="border-left: 4px solid var(--warning);">
+                            <div class="flex items-center gap-4">
+                                <img src="https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=100" alt="Burger" style="width: 50px; height: 50px; border-radius: 8px; object-fit: cover;">
+                                <div>
+                                    <h4 style="margin-bottom: 3px;">Classic Chicken Burger + Fries</h4>
+                                    <p class="text-light" style="font-size: 0.85rem;">Order #ORD-9821 • Preparing</p>
+                                </div>
+                            </div>
+                            <div style="text-align: right;">
+                                <div style="font-weight: bold;">₹180.00</div>
+                                <span class="badge badge-warning" style="margin-top: 5px;">Track</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <h2 style="font-size: 1.5rem; margin: 30px 0 20px;">Past Orders</h2>
+                    <div class="order-list">
+                        <div class="order-item">
+                            <div class="flex items-center gap-4">
+                                <div class="btn-icon" style="background: var(--primary-light); color: var(--primary);"><i class="fas fa-pizza-slice"></i></div>
+                                <div>
+                                    <h4 style="margin-bottom: 3px;">Paneer Tikka Pizza</h4>
+                                    <p class="text-light" style="font-size: 0.85rem;">Oct 12, 2026 • 2:30 PM</p>
+                                </div>
+                            </div>
+                            <div style="text-align: right;">
+                                <div style="font-weight: bold;">₹250.00</div>
+                                <span class="badge badge-success" style="margin-top: 5px;">Completed</span>
+                            </div>
+                        </div>
+                        <div class="order-item">
+                            <div class="flex items-center gap-4">
+                                <div class="btn-icon" style="background: var(--primary-light); color: var(--primary);"><i class="fas fa-bowl-rice"></i></div>
+                                <div>
+                                    <h4 style="margin-bottom: 3px;">Desi Thali Special</h4>
+                                    <p class="text-light" style="font-size: 0.85rem;">Oct 10, 2026 • 1:15 PM</p>
+                                </div>
+                            </div>
+                            <div style="text-align: right;">
+                                <div style="font-weight: bold;">₹180.00</div>
+                                <span class="badge badge-success" style="margin-top: 5px;">Completed</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Favorites Tab -->
+            <div id="tab-favorites" class="dash-tab">
+                <div class="dash-header animate-fade-in">
+                    <div>
+                        <h1>Favorites <i class="fas fa-heart text-primary"></i></h1>
+                        <p class="text-light">Your most loved meals, ready to order.</p>
+                    </div>
+                </div>
+                <div class="dash-grid">
+                    <div class="glass-card food-card animate-fade-in delay-100">
+                        <div class="card-img-wrapper" style="margin: -24px -24px 15px -24px;">
+                            <img src="https://images.unsplash.com/photo-1606313564200-e75d5e30476c?w=500" alt="Lava Cake">
+                            <button class="fav-btn-absolute active"><i class="fas text-primary fa-heart"></i></button>
+                        </div>
+                        <div class="food-details">
+                            <h3 class="food-title">Chocolate Lava Cake</h3>
+                            <p class="food-desc">Warm chocolate cake with a gooey center.</p>
+                            <div class="food-footer" style="margin-top: 15px;">
+                                <span class="food-price">₹150</span>
+                                <button class="btn btn-primary" onclick="addToCart('m7', 'Chocolate Lava Cake', 150, 'https://images.unsplash.com/photo-1606313564200-e75d5e30476c?w=500')">Add</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="glass-card food-card animate-fade-in delay-200">
+                        <div class="card-img-wrapper" style="margin: -24px -24px 15px -24px;">
+                            <img src="https://thfvnext.bing.com/th/id/OIP.pJmjTTZoO_j0ujl06k3J2gHaLH?w=198&h=297&c=7&r=0&o=7&cb=thfvnextfalcon&dpr=1.1&pid=1.7&rm=3" alt="Coffee">
+                            <button class="fav-btn-absolute active"><i class="fas text-primary fa-heart"></i></button>
+                        </div>
+                        <div class="food-details">
+                            <h3 class="food-title">Cold Coffee</h3>
+                            <p class="food-desc">Thick cold coffee with ice cream.</p>
+                            <div class="food-footer" style="margin-top: 15px;">
+                                <span class="food-price">₹110</span>
+                                <button class="btn btn-primary" onclick="addToCart('m6', 'Cold Coffee', 110, 'https://images.unsplash.com/photo-1599937577325-e38f27f010db?w=700&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8MjB8fGNvbGQlMjBjb2ZmZWV8ZW58MHx8MHx8fDA%3D')">Add</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Rewards Tab -->
+            <div id="tab-rewards" class="dash-tab">
+                <div class="dash-header animate-fade-in">
+                    <div>
+                        <h1>Rewards <i class="fas fa-gift text-primary"></i></h1>
+                        <p class="text-light">Scratch and win exciting offers!</p>
+                    </div>
+                    <div class="badge badge-primary" style="font-size: 1rem; padding: 10px 20px;">450 Points</div>
+                </div>
+                <div class="dash-grid animate-fade-in delay-100">
+                    <div class="glass-card" style="text-align: center; padding: 40px 20px; background: linear-gradient(135deg, var(--warning), #f4a261); color: #fff; cursor: pointer; transition: transform 0.3s;" onclick="this.innerHTML='<h3 style=\'margin-bottom:10px;\'>🎉 Won!</h3><p>10% Off Coupon</p>'; this.style.background='var(--success)'; showToast('You won a 10% discount coupon!', 'success'); this.onclick=null;">
+                        <i class="fas fa-gem" style="font-size: 3rem; margin-bottom: 15px;"></i>
+                        <h3>Scratch Card</h3>
+                        <p style="opacity: 0.9;">Tap to reveal</p>
+                    </div>
+                    <div class="glass-card" style="text-align: center; padding: 40px 20px; background: linear-gradient(135deg, var(--secondary), #1d3557); color: #fff; opacity: 0.7;">
+                        <i class="fas fa-lock" style="font-size: 3rem; margin-bottom: 15px;"></i>
+                        <h3>Locked</h3>
+                        <p style="opacity: 0.9;">Spend ₹500 more</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Analytics Tab -->
+            <div id="tab-analytics" class="dash-tab">
+                <div class="dash-header animate-fade-in">
+                    <div>
+                        <h1>Analytics <i class="fas fa-chart-pie text-primary"></i></h1>
+                        <p class="text-light">Your spending habits and food preferences.</p>
+                    </div>
+                </div>
+                <div class="dash-grid animate-fade-in delay-100">
+                    <div class="glass-card" style="grid-column: span 2;">
+                        <h3 style="margin-bottom: 20px;">Monthly Spending</h3>
+                        <div style="margin-bottom: 15px;">
+                            <div class="flex justify-between" style="margin-bottom: 5px;"><span>Fast Food</span><span>₹1,200</span></div>
+                            <div style="width: 100%; height: 8px; background: var(--border); border-radius: 4px;">
+                                <div style="width: 60%; height: 100%; background: var(--primary); border-radius: 4px;"></div>
+                            </div>
+                        </div>
+                        <div style="margin-bottom: 15px;">
+                            <div class="flex justify-between" style="margin-bottom: 5px;"><span>Beverages</span><span>₹450</span></div>
+                            <div style="width: 100%; height: 8px; background: var(--border); border-radius: 4px;">
+                                <div style="width: 25%; height: 100%; background: var(--secondary); border-radius: 4px;"></div>
+                            </div>
+                        </div>
+                        <div style="margin-bottom: 15px;">
+                            <div class="flex justify-between" style="margin-bottom: 5px;"><span>Healthy Food</span><span>₹300</span></div>
+                            <div style="width: 100%; height: 8px; background: var(--border); border-radius: 4px;">
+                                <div style="width: 15%; height: 100%; background: var(--success); border-radius: 4px;"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="stat-card" style="background: linear-gradient(135deg, var(--primary), #9d0208); flex-direction: column; justify-content: center; text-align: center;">
+                        <i class="fas fa-fire" style="font-size: 3rem; margin-bottom: 10px; color: rgba(255,255,255,0.8);"></i>
+                        <h3>Top Pick</h3>
+                        <p>Cold Coffee</p>
+                        <span class="badge" style="background: rgba(255,255,255,0.2); margin-top: 10px; color: #fff;">Ordered 15 times</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Settings Tab -->
+            <div id="tab-settings" class="dash-tab">
+                <div class="dash-header animate-fade-in">
+                    <div>
+                        <h1>Settings <i class="fas fa-cog text-primary"></i></h1>
+                        <p class="text-light">Manage your account preferences.</p>
+                    </div>
+                </div>
+                <div class="glass-card animate-fade-in delay-100" style="max-width: 600px;">
+                    <form onsubmit="event.preventDefault(); showToast('Settings saved successfully!', 'success');">
+                        <div class="form-group">
+                            <label class="form-label">Full Name</label>
+                            <input type="text" class="form-control" value="Riya Sharma">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Email Address</label>
+                            <input type="email" class="form-control" value="riya.s@chitkara.edu.in" disabled style="opacity: 0.7;">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Phone Number</label>
+                            <input type="tel" class="form-control" value="+91 9876543210">
+                        </div>
+                        <div class="form-group" style="margin: 30px 0;">
+                            <label class="flex items-center gap-2" style="cursor: pointer;">
+                                <input type="checkbox" checked style="accent-color: var(--primary); width: 18px; height: 18px;">
+                                <span style="font-weight: 500;">Receive promotional emails and offers</span>
+                            </label>
+                        </div>
+                        <button type="submit" class="btn btn-primary" style="padding: 12px 30px;">Save Changes</button>
+                    </form>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="script.js"></script>
+    <script>
+        // Tab Switching Logic
+        function switchTab(e, tabId) {
+            document.querySelectorAll('.dash-tab').forEach(tab => tab.classList.remove('active'));
+            document.getElementById(tabId).classList.add('active');
+            
+            document.querySelectorAll('.dash-nav-item').forEach(item => item.classList.remove('active'));
+            if(e) e.currentTarget.classList.add('active');
+            
+            // Close mobile sidebar if open
+            if(window.innerWidth <= 992) {
+                document.getElementById('dashSidebar').classList.remove('show');
+            }
+        }
+
+        // Mobile Sidebar Toggle (Check if media query requires it)
+        const mobileDashBtn = document.getElementById('mobileDashBtn');
+        const dashSidebar = document.getElementById('dashSidebar');
+
+        if (window.innerWidth <= 992) {
+            mobileDashBtn.style.display = 'block';
+        }
+
+        mobileDashBtn.addEventListener('click', () => {
+            dashSidebar.classList.toggle('show');
+        });
+
+        // Top Dropdown Menu Toggle
+        const topDropdownBtn = document.getElementById('topDropdownBtn');
+        const topDropdownMenu = document.getElementById('topDropdownMenu');
+        topDropdownBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (topDropdownMenu.style.display === 'none') {
+                topDropdownMenu.style.display = 'block';
+            } else {
+                topDropdownMenu.style.display = 'none';
+            }
+        });
+        document.addEventListener('click', () => {
+            topDropdownMenu.style.display = 'none';
+        });
+        topDropdownMenu.addEventListener('click', (e) => {
+            e.stopPropagation();
+        });
+
+        // Simulate Progress Bar Animation
+        setTimeout(() => {
+            const progressBar = document.querySelector('.progress-bar-fill');
+            const step3 = document.querySelectorAll('.progress-step')[2];
+            
+            // Advance progress for visual effect
+            progressBar.style.width = '75%';
+            step3.classList.add('completed');
+            step3.classList.remove('active');
+            
+            const step4 = document.querySelectorAll('.progress-step')[3];
+            step4.classList.add('active');
+            
+            showToast("Your order #ORD-9821 is now Ready for pickup!", "success");
+        }, 5000);
+    </script>
+</body>
+</html>

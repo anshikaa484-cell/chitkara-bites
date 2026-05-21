@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Menu - Chitkara Bites</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+    <style>
+        /* Menu Page Specific Styles */
+        .menu-layout {
+            display: flex;
+            gap: 30px;
+            margin-top: 100px;
+            padding-bottom: 50px;
+        }
+        .menu-main {
+            flex: 1;
+        }
+        .cart-sidebar {
+            width: 350px;
+            position: sticky;
+            top: 100px;
+            height: calc(100vh - 120px);
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Filters & Search */
+        .controls-wrapper {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        .search-bar {
+            position: relative;
+            width: 100%;
+        }
+        .search-bar input {
+            width: 100%;
+            padding: 15px 20px 15px 50px;
+            border-radius: var(--border-radius-pill);
+            border: 1px solid var(--border);
+            background: var(--surface);
+            font-size: 1.1rem;
+            color: var(--text-dark);
+            outline: none;
+            transition: all var(--transition-fast);
+        }
+        .search-bar input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px var(--primary-light);
+        }
+        .search-bar i {
+            position: absolute;
+            left: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-light);
+            font-size: 1.2rem;
+        }
+        .filter-pills {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .filter-pill {
+            padding: 8px 16px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--border-radius-pill);
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            color: var(--text-dark);
+            font-weight: 500;
+        }
+        .filter-pill:hover, .filter-pill.active {
+            background: var(--primary);
+            color: var(--white);
+            border-color: var(--primary);
+        }
+
+        /* Food Cards */
+        .menu-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 20px;
+        }
+        .food-card {
+            display: flex;
+            flex-direction: column;
+        }
+        .food-details {
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+        }
+        .food-title {
+            font-size: 1.2rem;
+            margin-bottom: 5px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .food-desc {
+            font-size: 0.9rem;
+            color: var(--text-light);
+            margin-bottom: 15px;
+            flex: 1;
+        }
+        .food-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: auto;
+        }
+        .food-price {
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: var(--primary);
+        }
+
+        /* Cart Styles */
+        .cart-items {
+            flex: 1;
+            overflow-y: auto;
+            padding-right: 5px;
+        }
+        .cart-item {
+            display: flex;
+            gap: 15px;
+            padding: 15px 0;
+            border-bottom: 1px solid var(--border);
+        }
+        .cart-item img {
+            width: 60px;
+            height: 60px;
+            border-radius: var(--border-radius-sm);
+            object-fit: cover;
+        }
+        .cart-item-details {
+            flex: 1;
+        }
+        .cart-item-title {
+            font-weight: 600;
+            margin-bottom: 5px;
+            color: var(--text-dark);
+        }
+        .cart-item-price {
+            color: var(--primary);
+            font-weight: bold;
+        }
+        .qty-controls {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: var(--surface);
+            padding: 5px 10px;
+            border-radius: var(--border-radius-pill);
+            border: 1px solid var(--border);
+        }
+        .qty-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: var(--text-dark);
+            font-size: 1.2rem;
+        }
+        .cart-summary {
+            padding-top: 20px;
+            border-top: 2px solid var(--border);
+            margin-top: 20px;
+        }
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            color: var(--text-dark);
+        }
+        .summary-total {
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: var(--primary);
+            border-top: 1px dashed var(--border);
+            padding-top: 10px;
+        }
+
+        /* Modal */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.6);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity var(--transition-normal);
+        }
+        .modal-overlay.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+        .modal-content {
+            width: 100%;
+            max-width: 500px;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        /* Mobile Cart Toggle */
+        .mobile-cart-toggle {
+            display: none;
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 100;
+            box-shadow: var(--shadow-lg);
+        }
+
+        @media (max-width: 992px) {
+            .cart-sidebar {
+                position: fixed;
+                top: 0;
+                right: -100%;
+                height: 100vh;
+                background: var(--background);
+                z-index: 1100;
+                transition: right 0.3s ease;
+                padding: 20px;
+                box-shadow: -5px 0 15px rgba(0,0,0,0.1);
+            }
+            .cart-sidebar.active { right: 0; }
+            .mobile-cart-toggle { display: flex; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navbar -->
+    <nav id="navbar" class="navbar">
+        <div class="container nav-container">
+            <a href="index.html" class="logo">
+                <i class="fas fa-utensils"></i> Chitkara Bites
+            </a>
+            
+            <ul class="nav-links" id="navLinks">
+                <li><a href="index.html" class="nav-link">Home</a></li>
+                <li><a href="menu.html" class="nav-link active">Menu</a></li>
+                <li><a href="specials.html" class="nav-link">Specials</a></li>
+                <li><a href="outlets.html" class="nav-link">Outlets</a></li>
+                <li><a href="contact.html" class="nav-link">Contact</a></li>
+            </ul>
+
+            <div class="nav-actions">
+                <button id="themeToggle" class="btn-icon">
+                    <i class="fas fa-moon"></i>
+                </button>
+                <a href="dashboard.html" class="btn btn-outline" style="padding: 8px 16px;">
+                    <i class="fas fa-user"></i> Dashboard
+                </a>
+                <button id="mobileMenuBtn" class="mobile-menu-btn">
+                    <i class="fas fa-bars"></i>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container menu-layout">
+        <!-- Main Menu Area -->
+        <main class="menu-main animate-fade-in">
+            <h1 class="section-title" style="text-align: left; font-size: 2rem;">Our Menu</h1>
+            
+            <div class="controls-wrapper">
+                <div class="search-bar">
+                    <i class="fas fa-search"></i>
+                    <input type="text" id="searchInput" placeholder="Search for food, categories, or tags...">
+                </div>
+                <div class="filter-pills" id="filterPills">
+                    <div class="filter-pill active" data-filter="All">All</div>
+                    <div class="filter-pill" data-filter="Fast Food">Fast Food</div>
+                    <div class="filter-pill" data-filter="North Indian">North Indian</div>
+                    <div class="filter-pill" data-filter="South Indian">South Indian</div>
+                    <div class="filter-pill" data-filter="Desserts">Desserts</div>
+                    <div class="filter-pill" data-filter="Healthy Food">Healthy Food</div>
+                    <div class="filter-pill" data-filter="Beverages">Beverages</div>
+                </div>
+            </div>
+
+            <div class="menu-grid" id="menuGrid">
+                <!-- Cards will be injected by JS -->
+            </div>
+        </main>
+
+        <!-- Cart Sidebar -->
+        <aside class="glass-card cart-sidebar" id="cartSidebar">
+            <div class="flex justify-between items-center" style="margin-bottom: 20px;">
+                <h2>Your Cart <i class="fas fa-shopping-bag text-primary"></i></h2>
+                <button id="closeCartBtn" class="btn-icon" style="display: none;"><i class="fas fa-times"></i></button>
+            </div>
+            
+            <div class="cart-items" id="cartItemsContainer">
+                <!-- Cart items injected by JS -->
+            </div>
+
+            <div class="cart-summary">
+                <div class="summary-row">
+                    <span>Subtotal</span>
+                    <span id="cartSubtotal">₹0.00</span>
+                </div>
+                <div class="summary-row">
+                    <span>Taxes & Fees</span>
+                    <span id="cartTaxes">₹0.00</span>
+                </div>
+                <div class="summary-row summary-total">
+                    <span>Total</span>
+                    <span id="cartTotal">₹0.00</span>
+                </div>
+                <button id="checkoutBtn" class="btn btn-primary" style="width: 100%; margin-top: 20px; font-size: 1.1rem; padding: 15px;">
+                    Proceed to Checkout
+                </button>
+            </div>
+        </aside>
+    </div>
+
+    <!-- Mobile Cart Toggle Button -->
+    <button class="btn btn-primary mobile-cart-toggle" id="mobileCartToggleBtn" style="padding: 15px 30px; font-size: 1.1rem; border-radius: 50px;">
+        <i class="fas fa-shopping-cart"></i> View Cart (<span id="mobileCartCount">0</span>)
+    </button>
+
+    <!-- Payment Modal -->
+    <div class="modal-overlay" id="paymentModal">
+        <div class="glass-card modal-content" style="padding: 40px;">
+            <div class="flex justify-between items-center" style="margin-bottom: 20px;">
+                <h2>Complete Payment</h2>
+                <button id="closeModalBtn" class="btn-icon"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Select Payment Method</label>
+                <div class="grid grid-cols-2 gap-4">
+                    <button class="btn btn-outline" style="height: 60px;"><i class="fab fa-google-pay" style="font-size: 2rem;"></i></button>
+                    <button class="btn btn-outline" style="height: 60px;"><i class="fas fa-credit-card" style="font-size: 1.5rem;"></i> Card</button>
+                    <button class="btn btn-outline" style="height: 60px;">Paytm</button>
+                    <button class="btn btn-outline" style="height: 60px;">Cash on Counter</button>
+                </div>
+            </div>
+            <div class="summary-total" style="margin: 20px 0; border: none;">
+                Amount to Pay: <span id="modalTotalAmount">₹0.00</span>
+            </div>
+            <button id="confirmPayBtn" class="btn btn-primary" style="width: 100%; padding: 15px; font-size: 1.1rem;">
+                <i class="fas fa-lock"></i> Pay Securely
+            </button>
+        </div>
+    </div>
+
+    <!-- Script references -->
+    <script src="script.js"></script>
+    <script>
+        // Mock Food Data
+        const menuItems = [
+            { id: 'm1', name: 'Classic Chicken Burger', category: 'Fast Food', desc: 'Juicy chicken patty with fresh lettuce and secret sauce.', price: 120, img: 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=500', tags: ['Best Seller', 'Non-Veg'] },
+            { id: 'm2', name: 'Paneer Tikka Pizza', category: 'Fast Food', desc: 'Wood-fired crust topped with spicy paneer tikka and mozzarella.', price: 250, img: 'https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=500', tags: ['Veg', 'Spicy'] },
+            { id: 'm3', name: 'Masala Dosa', category: 'South Indian', desc: 'Crispy crepe filled with spiced potato mash, served with chutney.', price: 90, img: 'https://images.unsplash.com/photo-1668236543090-82eba5ee5976?w=700&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8Mnx8bWFzYWxhJTIwZG9zYXxlbnwwfHwwfHx8MA%3D%3D', tags: ['Veg', 'Breakfast'] },
+            { id: 'm4', name: 'Butter Chicken Meal', category: 'North Indian', desc: 'Rich & creamy butter chicken served with 2 butter naans.', price: 220, img: 'https://images.unsplash.com/photo-1603894584373-5ac82b2ae398?w=500', tags: ['Non-Veg', 'Heavy'] },
+            { id: 'm5', name: 'Quinoa Salad Bowl', category: 'Healthy Food', desc: 'Fresh veggies, quinoa, and avocado with olive oil dressing.', price: 180, img: 'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=500', tags: ['Vegan', 'Low Cal'] },
+            { id: 'm6', name: 'Cold Coffee with Ice Cream', category: 'Beverages', desc: 'Thick cold coffee topped with vanilla ice cream.', price: 110, img: 'https://images.unsplash.com/photo-1599937577325-e38f27f010db?w=700&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8MjB8fGNvbGQlMjBjb2ZmZWV8ZW58MHx8MHx8fDA%3D', tags: ['Sweet', 'Cold'] },
+            { id: 'm7', name: 'Chocolate Lava Cake', category: 'Desserts', desc: 'Warm chocolate cake with a gooey molten center.', price: 150, img: 'https://th.bing.com/th/id/OIP.bVAZKTpio0IzRP2RPlxsxAHaJ3?w=196&h=261&c=7&r=0&o=7&dpr=1.1&pid=1.7&rm=3', tags: ['Dessert', 'Bestseller'] },
+            { id: 'm8', name: 'Idli Sambar', category: 'South Indian', desc: 'Steamed rice cakes served with hot lentil soup.', price: 70, img: 'https://images.unsplash.com/photo-1680359873197-c3eb21ec05c0?w=700&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8MTR8fGlkbGklMjBzYW1iYXJ8ZW58MHx8MHx8fDA%3D', tags: ['Veg', 'Light'] }
+        ];
+
+        let currentFilter = 'All';
+        
+        // Check URL params for category
+        const urlParams = new URLSearchParams(window.location.search);
+        const categoryParam = urlParams.get('category');
+        if (categoryParam) {
+            // Map outlet categories if needed, but for now we just show all if it doesn't match a pill exactly.
+            // A more complex app would map outlet names to items.
+        }
+
+        const menuGrid = document.getElementById('menuGrid');
+        const searchInput = document.getElementById('searchInput');
+        const filterPills = document.querySelectorAll('.filter-pill');
+
+        function renderMenu(items) {
+            menuGrid.innerHTML = '';
+            if (items.length === 0) {
+                menuGrid.innerHTML = '<p class="text-light text-center" style="grid-column: 1/-1; padding: 50px;">No items found.</p>';
+                return;
+            }
+            items.forEach((item, index) => {
+                const isFav = favorites.includes(item.id);
+                const delay = (index % 4) * 100;
+                
+                let tagsHtml = item.tags.map(tag => `<span class="badge ${tag === 'Veg' ? 'badge-success' : tag === 'Non-Veg' ? 'badge-primary' : 'badge-warning'}">${tag}</span>`).join(' ');
+
+                const cardHtml = `
+                    <div class="glass-card food-card animate-fade-in" style="animation-delay: ${delay}ms" data-id="${item.id}" data-name="${item.name}" data-price="${item.price}" data-image="${item.img}">
+                        <div class="card-img-wrapper" style="margin: -24px -24px 15px -24px;">
+                            <img src="${item.img}" alt="${item.name}">
+                            <button class="fav-btn-absolute ${isFav ? 'active' : ''}">
+                                <i class="${isFav ? 'fas text-primary' : 'far'} fa-heart"></i>
+                            </button>
+                        </div>
+                        <div class="food-details">
+                            <div style="margin-bottom: 10px;">${tagsHtml}</div>
+                            <h3 class="food-title">${item.name}</h3>
+                            <p class="food-desc">${item.desc}</p>
+                            <div class="food-footer">
+                                <span class="food-price">₹${item.price}</span>
+                                <button class="btn btn-primary add-to-cart-btn" style="padding: 8px 15px;">
+                                    <i class="fas fa-plus"></i> Add
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                menuGrid.innerHTML += cardHtml;
+            });
+        }
+
+        function filterMenu() {
+            const query = searchInput.value.toLowerCase();
+            const filtered = menuItems.filter(item => {
+                const matchesFilter = currentFilter === 'All' || item.category === currentFilter;
+                const matchesSearch = item.name.toLowerCase().includes(query) || 
+                                      item.category.toLowerCase().includes(query) || 
+                                      item.tags.some(t => t.toLowerCase().includes(query));
+                return matchesFilter && matchesSearch;
+            });
+            renderMenu(filtered);
+        }
+
+        searchInput.addEventListener('input', filterMenu);
+
+        filterPills.forEach(pill => {
+            pill.addEventListener('click', () => {
+                filterPills.forEach(p => p.classList.remove('active'));
+                pill.classList.add('active');
+                currentFilter = pill.dataset.filter;
+                filterMenu();
+            });
+        });
+
+        // Initialize Menu
+        renderMenu(menuItems);
+
+        // Cart Sidebar Logic
+        const cartItemsContainer = document.getElementById('cartItemsContainer');
+        const cartSubtotalEl = document.getElementById('cartSubtotal');
+        const cartTaxesEl = document.getElementById('cartTaxes');
+        const cartTotalEl = document.getElementById('cartTotal');
+        const checkoutBtn = document.getElementById('checkoutBtn');
+        const mobileCartCount = document.getElementById('mobileCartCount');
+
+        window.updateCartSidebar = function() {
+            cartItemsContainer.innerHTML = '';
+            
+            if (cart.length === 0) {
+                cartItemsContainer.innerHTML = `
+                    <div style="text-align: center; padding: 50px 0; color: var(--text-light);">
+                        <i class="fas fa-shopping-basket" style="font-size: 3rem; margin-bottom: 15px; opacity: 0.5;"></i>
+                        <p>Your cart is empty.</p>
+                    </div>`;
+                cartSubtotalEl.textContent = '₹0.00';
+                cartTaxesEl.textContent = '₹0.00';
+                cartTotalEl.textContent = '₹0.00';
+                checkoutBtn.disabled = true;
+                checkoutBtn.style.opacity = '0.5';
+                mobileCartCount.textContent = '0';
+                return;
+            }
+
+            let subtotal = 0;
+            checkoutBtn.disabled = false;
+            checkoutBtn.style.opacity = '1';
+
+            cart.forEach(item => {
+                subtotal += item.price * item.quantity;
+                const cartItemHtml = `
+                    <div class="cart-item">
+                        <img src="${item.image}" alt="${item.name}">
+                        <div class="cart-item-details">
+                            <div class="cart-item-title">${item.name}</div>
+                            <div class="cart-item-price">₹${item.price}</div>
+                        </div>
+                        <div class="qty-controls">
+                            <button class="qty-btn" onclick="updateQuantity('${item.id}', -1)">-</button>
+                            <span>${item.quantity}</span>
+                            <button class="qty-btn" onclick="updateQuantity('${item.id}', 1)">+</button>
+                        </div>
+                    </div>
+                `;
+                cartItemsContainer.innerHTML += cartItemHtml;
+            });
+
+            const taxes = subtotal * 0.05; // 5% GST
+            const total = subtotal + taxes;
+
+            cartSubtotalEl.textContent = `₹${subtotal.toFixed(2)}`;
+            cartTaxesEl.textContent = `₹${taxes.toFixed(2)}`;
+            cartTotalEl.textContent = `₹${total.toFixed(2)}`;
+            document.getElementById('modalTotalAmount').textContent = `₹${total.toFixed(2)}`;
+            
+            const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
+            mobileCartCount.textContent = totalItems;
+        };
+
+        // Initialize cart sidebar
+        updateCartSidebar();
+
+        // Mobile Cart Toggle
+        const cartSidebar = document.getElementById('cartSidebar');
+        const mobileCartToggleBtn = document.getElementById('mobileCartToggleBtn');
+        const closeCartBtn = document.getElementById('closeCartBtn');
+
+        if (window.innerWidth <= 992) {
+            closeCartBtn.style.display = 'block';
+        }
+
+        mobileCartToggleBtn.addEventListener('click', () => {
+            cartSidebar.classList.add('active');
+        });
+
+        closeCartBtn.addEventListener('click', () => {
+            cartSidebar.classList.remove('active');
+        });
+
+        // Payment Modal Logic
+        const paymentModal = document.getElementById('paymentModal');
+        const closeModalBtn = document.getElementById('closeModalBtn');
+        const confirmPayBtn = document.getElementById('confirmPayBtn');
+
+        checkoutBtn.addEventListener('click', () => {
+            paymentModal.classList.add('active');
+            cartSidebar.classList.remove('active'); // hide sidebar on mobile
+        });
+
+        closeModalBtn.addEventListener('click', () => {
+            paymentModal.classList.remove('active');
+        });
+
+        confirmPayBtn.addEventListener('click', () => {
+            confirmPayBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Processing...';
+            setTimeout(() => {
+                cart = []; // empty cart
+                saveCart();
+                updateCartCount();
+                updateCartSidebar();
+                paymentModal.classList.remove('active');
+                showToast('Payment Successful! Order placed.', 'success');
+                confirmPayBtn.innerHTML = '<i class="fas fa-lock"></i> Pay Securely';
+                
+                // Redirect to dashboard after short delay
+                setTimeout(() => {
+                    window.location.href = 'dashboard.html';
+                }, 2000);
+            }, 1500);
+        });
+    </script>
+</body>
+</html>

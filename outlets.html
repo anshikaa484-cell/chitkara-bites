@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Outlets - Chitkara Bites</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+    <style>
+        /* Outlet Cards specific styles */
+        .outlet-card {
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            cursor: pointer;
+        }
+        .status-badge {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            padding: 5px 12px;
+            border-radius: var(--border-radius-sm);
+            font-weight: bold;
+            font-size: 0.8rem;
+            z-index: 2;
+            color: var(--white);
+            text-transform: uppercase;
+            box-shadow: var(--shadow-md);
+        }
+        .status-open {
+            background-color: var(--success);
+        }
+        .status-closed {
+            background-color: var(--text-light);
+        }
+        .offer-badge {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background-color: var(--primary);
+            color: var(--white);
+            padding: 5px 10px;
+            border-radius: var(--border-radius-sm);
+            font-size: 0.8rem;
+            font-weight: bold;
+            z-index: 2;
+            box-shadow: var(--shadow-md);
+        }
+        .outlet-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 10px 0;
+            color: var(--text-light);
+            font-size: 0.9rem;
+        }
+        .outlet-rating {
+            background: var(--warning);
+            color: var(--text-dark);
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+        
+        .filters-container {
+            background: var(--surface);
+            padding: 20px;
+            border-radius: var(--border-radius-lg);
+            margin-bottom: 30px;
+            display: flex;
+            gap: 20px;
+            align-items: center;
+            flex-wrap: wrap;
+            border: 1px solid var(--border);
+        }
+        .search-input-group {
+            flex: 1;
+            min-width: 250px;
+            position: relative;
+        }
+        .search-input-group input {
+            width: 100%;
+            padding: 12px 20px 12px 45px;
+            border: 1px solid var(--border);
+            border-radius: var(--border-radius-pill);
+            background: var(--background);
+            color: var(--text-dark);
+            outline: none;
+        }
+        .search-input-group input:focus {
+            border-color: var(--primary);
+        }
+        .search-input-group i {
+            position: absolute;
+            left: 18px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-light);
+        }
+        .category-select {
+            padding: 12px 20px;
+            border: 1px solid var(--border);
+            border-radius: var(--border-radius-pill);
+            background: var(--background);
+            color: var(--text-dark);
+            outline: none;
+            cursor: pointer;
+        }
+        .category-select:focus {
+            border-color: var(--primary);
+        }
+
+        .outlet-image-wrapper {
+            position: relative;
+            height: 200px;
+            border-radius: var(--border-radius-md) var(--border-radius-md) 0 0;
+            margin: -24px -24px 15px -24px;
+            overflow: hidden;
+        }
+        .outlet-image-wrapper img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s ease;
+        }
+        .outlet-card:hover .outlet-image-wrapper img {
+            transform: scale(1.05);
+        }
+    </style>
+</head>
+<body>
+    <!-- Navbar -->
+    <nav id="navbar" class="navbar">
+        <div class="container nav-container">
+            <a href="index.html" class="logo">
+                <i class="fas fa-utensils"></i> Chitkara Bites
+            </a>
+            
+            <ul class="nav-links" id="navLinks">
+                <li><a href="index.html" class="nav-link">Home</a></li>
+                <li><a href="menu.html" class="nav-link">Menu</a></li>
+                <li><a href="specials.html" class="nav-link">Specials</a></li>
+                <li><a href="outlets.html" class="nav-link active">Outlets</a></li>
+                <li><a href="contact.html" class="nav-link">Contact</a></li>
+            </ul>
+
+            <div class="nav-actions">
+                <button id="themeToggle" class="btn-icon">
+                    <i class="fas fa-moon"></i>
+                </button>
+                <a href="menu.html" class="cart-icon-wrapper btn-icon">
+                    <i class="fas fa-shopping-cart"></i>
+                    <span id="cartBadge" class="cart-badge" style="display: none;">0</span>
+                </a>
+                <button id="mobileMenuBtn" class="mobile-menu-btn">
+                    <i class="fas fa-bars"></i>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Header -->
+    <div style="background: var(--surface); padding: 120px 0 40px; border-bottom: 1px solid var(--border);">
+        <div class="container">
+            <h1 class="section-title text-center" style="margin-bottom: 10px;">Campus Outlets</h1>
+            <p class="section-subtitle" style="margin-bottom: 0;">Find your favorite food joints across the campus.</p>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <section class="section">
+        <div class="container">
+            
+            <!-- Filters -->
+            <div class="filters-container animate-fade-in delay-100">
+                <div class="search-input-group">
+                    <i class="fas fa-search"></i>
+                    <input type="text" id="searchOutlet" placeholder="Search outlets...">
+                </div>
+                <select id="categoryFilter" class="category-select">
+                    <option value="All">All Categories</option>
+                    <option value="Fast Food">Fast Food</option>
+                    <option value="Indian">Indian Cuisine</option>
+                    <option value="Cafe">Cafe & Beverages</option>
+                    <option value="Healthy">Healthy Food</option>
+                </select>
+                <select id="statusFilter" class="category-select">
+                    <option value="All">All Status</option>
+                    <option value="Open">Open Now</option>
+                    <option value="Closed">Closed</option>
+                </select>
+            </div>
+
+            <!-- Outlets Grid -->
+            <div class="grid grid-cols-3 gap-6" id="outletsGrid">
+                <!-- Outlet 1 -->
+                <div class="glass-card outlet-card animate-fade-in delay-100" data-name="Burger Hub" data-cat="Fast Food" data-status="Open">
+                    <div class="outlet-image-wrapper">
+                        <span class="status-badge status-open">Open Now</span>
+                        <span class="offer-badge">20% OFF</span>
+                        <img src="https://images.unsplash.com/photo-1550547660-d9450f859349?w=500" alt="Burger Hub">
+                    </div>
+                    <h3>Burger Hub</h3>
+                    <p class="text-light">Premium burgers, fries, and shakes.</p>
+                    <div class="outlet-meta">
+                        <span><i class="fas fa-clock"></i> 9:00 AM - 10:00 PM</span>
+                        <span class="outlet-rating"><i class="fas fa-star"></i> 4.5</span>
+                    </div>
+                    <a href="menu.html?category=Burger Hub" class="btn btn-primary" style="margin-top: 15px; width: 100%;">View Menu</a>
+                </div>
+
+                <!-- Outlet 2 -->
+                <div class="glass-card outlet-card animate-fade-in delay-200" data-name="Pizza Point" data-cat="Fast Food" data-status="Open">
+                    <div class="outlet-image-wrapper">
+                        <span class="status-badge status-open">Open Now</span>
+                        <img src="https://images.unsplash.com/photo-1513104890138-7c749659a591?w=500" alt="Pizza Point">
+                    </div>
+                    <h3>Pizza Point</h3>
+                    <p class="text-light">Authentic wood-fired pizzas and pasta.</p>
+                    <div class="outlet-meta">
+                        <span><i class="fas fa-clock"></i> 11:00 AM - 11:00 PM</span>
+                        <span class="outlet-rating"><i class="fas fa-star"></i> 4.7</span>
+                    </div>
+                    <a href="menu.html?category=Pizza Point" class="btn btn-primary" style="margin-top: 15px; width: 100%;">View Menu</a>
+                </div>
+
+                <!-- Outlet 3 -->
+                <div class="glass-card outlet-card animate-fade-in delay-300" data-name="South Express" data-cat="Indian" data-status="Closed">
+                    <div class="outlet-image-wrapper">
+                        <span class="status-badge status-closed">Closed</span>
+                        <img src="https://th.bing.com/th/id/OIP.QTiVltzx14HOStwgT6WUUwHaE8?w=209&h=180&c=7&r=0&o=7&dpr=1.1&pid=1.7&rm=3" alt="South Express">
+                    </div>
+                    <h3>South Express</h3>
+                    <p class="text-light">Traditional South Indian dosas and idlis.</p>
+                    <div class="outlet-meta">
+                        <span><i class="fas fa-clock"></i> 8:00 AM - 4:00 PM</span>
+                        <span class="outlet-rating"><i class="fas fa-star"></i> 4.3</span>
+                    </div>
+                    <button class="btn btn-outline" style="margin-top: 15px; width: 100%; opacity: 0.7;" disabled>Currently Closed</button>
+                </div>
+
+                <!-- Outlet 4 -->
+                <div class="glass-card outlet-card animate-fade-in delay-100" data-name="Cafe Corner" data-cat="Cafe" data-status="Open">
+                    <div class="outlet-image-wrapper">
+                        <span class="status-badge status-open">Open Now</span>
+                        <span class="offer-badge">Buy 1 Get 1</span>
+                        <img src="https://b.zmtcdn.com/data/pictures/4/23914/a8743fba7c83536810a0303298768fc5.jpg" alt="Cafe Corner">
+                    </div>
+                    <h3>Cafe Corner</h3>
+                    <p class="text-light">Aromatic coffee, shakes, and quick bites.</p>
+                    <div class="outlet-meta">
+                        <span><i class="fas fa-clock"></i> 8:00 AM - 12:00 AM</span>
+                        <span class="outlet-rating"><i class="fas fa-star"></i> 4.8</span>
+                    </div>
+                    <a href="menu.html?category=Cafe Corner" class="btn btn-primary" style="margin-top: 15px; width: 100%;">View Menu</a>
+                </div>
+
+                <!-- Outlet 5 -->
+                <div class="glass-card outlet-card animate-fade-in delay-200" data-name="Health Bowl" data-cat="Healthy" data-status="Open">
+                    <div class="outlet-image-wrapper">
+                        <span class="status-badge status-open">Open Now</span>
+                        <img src="https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=500" alt="Health Bowl">
+                    </div>
+                    <h3>Health Bowl</h3>
+                    <p class="text-light">Nutritious salads, smoothies, and diet food.</p>
+                    <div class="outlet-meta">
+                        <span><i class="fas fa-clock"></i> 9:00 AM - 8:00 PM</span>
+                        <span class="outlet-rating"><i class="fas fa-star"></i> 4.6</span>
+                    </div>
+                    <a href="menu.html?category=Health Bowl" class="btn btn-primary" style="margin-top: 15px; width: 100%;">View Menu</a>
+                </div>
+
+                <!-- Outlet 6 -->
+                <div class="glass-card outlet-card animate-fade-in delay-300" data-name="Punjab Rasoi" data-cat="Indian" data-status="Open">
+                    <div class="outlet-image-wrapper">
+                        <span class="status-badge status-open">Open Now</span>
+                        <img src="https://thfvnext.bing.com/th/id/OIP.Z0MWgm1CCKdIFqTvWx3gCQHaEO?w=316&h=180&c=7&r=0&o=7&cb=thfvnextfalcon&dpr=1.1&pid=1.7&rm=3" alt="Punjab Rasoi">
+                    </div>
+                    <h3>Punjab Rasoi</h3>
+                    <p class="text-light">Hearty North Indian meals and thalis.</p>
+                    <div class="outlet-meta">
+                        <span><i class="fas fa-clock"></i> 12:00 PM - 11:00 PM</span>
+                        <span class="outlet-rating"><i class="fas fa-star"></i> 4.4</span>
+                    </div>
+                    <a href="menu.html?category=Punjab Rasoi" class="btn btn-primary" style="margin-top: 15px; width: 100%;">View Menu</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container text-center text-light">
+            <p>&copy; 2026 Chitkara Bites. All Rights Reserved.</p>
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+    <script>
+        // Filtering Logic for Outlets
+        const searchInput = document.getElementById('searchOutlet');
+        const catFilter = document.getElementById('categoryFilter');
+        const statusFilter = document.getElementById('statusFilter');
+        const outlets = document.querySelectorAll('.outlet-card');
+        const grid = document.getElementById('outletsGrid');
+
+        function filterOutlets() {
+            const query = searchInput.value.toLowerCase();
+            const cat = catFilter.value;
+            const status = statusFilter.value;
+            let visibleCount = 0;
+
+            outlets.forEach(outlet => {
+                const name = outlet.dataset.name.toLowerCase();
+                const oCat = outlet.dataset.cat;
+                const oStatus = outlet.dataset.status;
+
+                const matchQuery = name.includes(query);
+                const matchCat = (cat === 'All' || oCat === cat);
+                const matchStatus = (status === 'All' || oStatus === status);
+
+                if (matchQuery && matchCat && matchStatus) {
+                    outlet.style.display = 'flex';
+                    visibleCount++;
+                } else {
+                    outlet.style.display = 'none';
+                }
+            });
+
+            // Handle no results
+            let noResultMsg = document.getElementById('noResultMsg');
+            if (visibleCount === 0) {
+                if (!noResultMsg) {
+                    noResultMsg = document.createElement('div');
+                    noResultMsg.id = 'noResultMsg';
+                    noResultMsg.className = 'text-center text-light';
+                    noResultMsg.style.gridColumn = '1 / -1';
+                    noResultMsg.style.padding = '50px';
+                    noResultMsg.innerHTML = '<h3>No outlets found matching your criteria.</h3>';
+                    grid.appendChild(noResultMsg);
+                }
+            } else if (noResultMsg) {
+                noResultMsg.remove();
+            }
+        }
+
+        searchInput.addEventListener('input', filterOutlets);
+        catFilter.addEventListener('change', filterOutlets);
+        statusFilter.addEventListener('change', filterOutlets);
+    </script>
+</body>
+</html>

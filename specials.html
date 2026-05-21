@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Specials & Offers - Chitkara Bites</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+    <style>
+        /* Flash Sale Banner */
+        .flash-sale-banner {
+            background: linear-gradient(135deg, var(--primary), #9d0208);
+            color: var(--white);
+            border-radius: var(--border-radius-lg);
+            padding: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-top: 100px;
+            box-shadow: 0 15px 30px rgba(230, 57, 70, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+        .flash-sale-banner::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -10%;
+            width: 400px;
+            height: 400px;
+            background: radial-gradient(circle, rgba(255,255,255,0.2) 0%, transparent 70%);
+            border-radius: 50%;
+        }
+        .flash-content {
+            position: relative;
+            z-index: 2;
+            max-width: 60%;
+        }
+        .flash-content h1 {
+            font-size: 3rem;
+            color: var(--white);
+            margin-bottom: 10px;
+        }
+        .timer-box {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+        }
+        .time-unit {
+            background: rgba(255,255,255,0.2);
+            backdrop-filter: blur(5px);
+            padding: 15px 20px;
+            border-radius: var(--border-radius-md);
+            text-align: center;
+            min-width: 80px;
+        }
+        .time-unit span {
+            display: block;
+            font-size: 2rem;
+            font-weight: bold;
+        }
+        .time-unit small {
+            text-transform: uppercase;
+            font-size: 0.8rem;
+            letter-spacing: 1px;
+        }
+        .flash-image {
+            width: 300px;
+            height: 300px;
+            object-fit: cover;
+            border-radius: 50%;
+            border: 5px solid rgba(255,255,255,0.2);
+            box-shadow: var(--shadow-lg);
+            z-index: 2;
+            animation: float 4s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0% { transform: translateY(0); }
+            50% { transform: translateY(-15px); }
+            100% { transform: translateY(0); }
+        }
+
+        /* Combo Cards */
+        .combo-card {
+            border: 2px solid var(--primary-light);
+            background: linear-gradient(to bottom right, var(--surface), var(--background));
+        }
+        .discount-badge {
+            position: absolute;
+            top: -15px;
+            right: -15px;
+            background: var(--primary);
+            color: var(--white);
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.2rem;
+            box-shadow: var(--shadow-md);
+            z-index: 10;
+            transform: rotate(15deg);
+        }
+        .price-strike {
+            text-decoration: line-through;
+            color: var(--text-light);
+            font-size: 1rem;
+            margin-right: 10px;
+        }
+
+        /* Reviews Section */
+        .review-card {
+            padding: 20px;
+            border-radius: var(--border-radius-md);
+            background: var(--surface);
+            border: 1px solid var(--border);
+            margin-bottom: 20px;
+        }
+        .review-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+        .review-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+        .stars {
+            color: var(--warning);
+        }
+
+        @media (max-width: 768px) {
+            .flash-sale-banner {
+                flex-direction: column;
+                text-align: center;
+                padding: 30px 20px;
+            }
+            .flash-content {
+                max-width: 100%;
+                margin-bottom: 30px;
+            }
+            .timer-box {
+                justify-content: center;
+            }
+            .flash-image {
+                width: 200px;
+                height: 200px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navbar -->
+    <nav id="navbar" class="navbar">
+        <div class="container nav-container">
+            <a href="index.html" class="logo">
+                <i class="fas fa-utensils"></i> Chitkara Bites
+            </a>
+            
+            <ul class="nav-links" id="navLinks">
+                <li><a href="index.html" class="nav-link">Home</a></li>
+                <li><a href="menu.html" class="nav-link">Menu</a></li>
+                <li><a href="specials.html" class="nav-link active">Specials</a></li>
+                <li><a href="outlets.html" class="nav-link">Outlets</a></li>
+                <li><a href="contact.html" class="nav-link">Contact</a></li>
+            </ul>
+
+            <div class="nav-actions">
+                <button id="themeToggle" class="btn-icon">
+                    <i class="fas fa-moon"></i>
+                </button>
+                <a href="menu.html" class="cart-icon-wrapper btn-icon">
+                    <i class="fas fa-shopping-cart"></i>
+                    <span id="cartBadge" class="cart-badge" style="display: none;">0</span>
+                </a>
+                <button id="mobileMenuBtn" class="mobile-menu-btn">
+                    <i class="fas fa-bars"></i>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <!-- Flash Sale Banner -->
+        <div class="flash-sale-banner animate-fade-in">
+            <div class="flash-content">
+                <div class="badge badge-warning" style="background: var(--warning); color: var(--text-dark); margin-bottom: 10px;">Limited Time</div>
+                <h1>Midnight Craving Sale!</h1>
+                <p style="font-size: 1.2rem; opacity: 0.9;">Get flat 40% OFF on selected fast food items. Don't miss out on these exclusive campus deals.</p>
+                <div class="timer-box" id="countdownTimer">
+                    <div class="time-unit"><span id="hours">00</span><small>Hours</small></div>
+                    <div class="time-unit"><span id="mins">00</span><small>Mins</small></div>
+                    <div class="time-unit"><span id="secs">00</span><small>Secs</small></div>
+                </div>
+            </div>
+            <img src="https://images.unsplash.com/photo-1550547660-d9450f859349?w=500" alt="Flash Sale Burger" class="flash-image">
+        </div>
+    </div>
+
+    <!-- Trending & Combos -->
+    <section class="section">
+        <div class="container">
+            <h2 class="section-title">Combo Deals <i class="fas fa-fire text-primary"></i></h2>
+            <p class="section-subtitle">Maximum taste, minimum price.</p>
+            
+            <div class="grid grid-cols-3 gap-6">
+                <!-- Combo 1 -->
+                <div class="glass-card combo-card animate-fade-in delay-100" data-id="c1" data-name="Student Buster Combo" data-price="250" data-image="https://images.unsplash.com/photo-1594212691516-436f7311ed81?w=500">
+                    <div class="discount-badge">-25%</div>
+                    <div class="card-img-wrapper" style="margin: -24px -24px 15px -24px;">
+                        <img src="https://tse3.mm.bing.net/th/id/OIP.kTy15oToZgaKVSAytBuoiQHaE2?rs=1&pid=ImgDetMain&o=7&rm=3" alt="Combo">
+                        <button class="fav-btn-absolute"><i class="far fa-heart"></i></button>
+                    </div>
+                    <h3>Student Buster Combo</h3>
+                    <p class="text-light" style="margin-bottom: 15px;">2 Medium Pizzas + Large Fries + 2 Coke</p>
+                    <div class="flex justify-between items-center mt-auto">
+                        <div>
+                            <span class="price-strike">₹350</span>
+                            <span class="food-price text-primary" style="font-size: 1.5rem; font-weight: bold;">₹250</span>
+                        </div>
+                        <button class="btn btn-primary add-to-cart-btn"><i class="fas fa-plus"></i> Add</button>
+                    </div>
+                </div>
+
+                <!-- Combo 2 -->
+                <div class="glass-card combo-card animate-fade-in delay-200" data-id="c2" data-name="Desi Thali Special" data-price="180" data-image="https://images.unsplash.com/photo-1546833999-b9f581a1996d?w=500">
+                    <div class="discount-badge">-20%</div>
+                    <div class="card-img-wrapper" style="margin: -24px -24px 15px -24px;">
+                        <img src=https://th.bing.com/th/id/OIP._kXiFxwKLGm05l9pp3bz7AHaHa?w=193&h=193&c=7&r=0&o=7&dpr=1.1&pid=1.7&rm=3" alt="Combo">
+                        <button class="fav-btn-absolute"><i class="far fa-heart"></i></button>
+                    </div>
+                    <h3>Desi Thali Special</h3>
+                    <p class="text-light" style="margin-bottom: 15px;">Paneer Butter Masala + Dal + 4 Roti + Rice + Gulab Jamun</p>
+                    <div class="flex justify-between items-center mt-auto">
+                        <div>
+                            <span class="price-strike">₹230</span>
+                            <span class="food-price text-primary" style="font-size: 1.5rem; font-weight: bold;">₹180</span>
+                        </div>
+                        <button class="btn btn-primary add-to-cart-btn"><i class="fas fa-plus"></i> Add</button>
+                    </div>
+                </div>
+
+                <!-- Combo 3 -->
+                <div class="glass-card combo-card animate-fade-in delay-300" data-id="c3" data-name="Coffee & Chill Combo" data-price="150" data-image="https://images.unsplash.com/photo-1497935586351-b67a49e012bf?w=500">
+                    <div class="discount-badge">-30%</div>
+                    <div class="card-img-wrapper" style="margin: -24px -24px 15px -24px;">
+                        <img src="https://images.unsplash.com/photo-1497935586351-b67a49e012bf?w=500" alt="Combo">
+                        <button class="fav-btn-absolute"><i class="far fa-heart"></i></button>
+                    </div>
+                    <h3>Coffee & Chill Combo</h3>
+                    <p class="text-light" style="margin-bottom: 15px;">2 Cold Coffees + 1 Large Brownie with Ice Cream</p>
+                    <div class="flex justify-between items-center mt-auto">
+                        <div>
+                            <span class="price-strike">₹220</span>
+                            <span class="food-price text-primary" style="font-size: 1.5rem; font-weight: bold;">₹150</span>
+                        </div>
+                        <button class="btn btn-primary add-to-cart-btn"><i class="fas fa-plus"></i> Add</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Reviews Section -->
+    <section class="section" style="background: var(--surface);">
+        <div class="container">
+            <h2 class="section-title">What Students Say</h2>
+            <p class="section-subtitle">Real reviews from Chitkara students.</p>
+
+            <div class="grid grid-cols-3 gap-6">
+                <div class="review-card animate-fade-in delay-100">
+                    <div class="review-header">
+                        <img src="https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=100" alt="User" class="review-avatar">
+                        <div>
+                            <h4 style="margin: 0;">Priya Sharma</h4>
+                            <div class="stars">
+                                <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <p class="text-light">"The new Student Buster combo is insane! Perfectly feeds my whole group during late-night hackathons. Delivery to the hostel was super quick."</p>
+                </div>
+                
+                <div class="review-card animate-fade-in delay-200">
+                    <div class="review-header">
+                        <img src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=100" alt="User" class="review-avatar">
+                        <div>
+                            <h4 style="margin: 0;">Rahul Verma</h4>
+                            <div class="stars">
+                                <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star-half-alt"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <p class="text-light">"Love the flash sales! I managed to snag a premium burger for half the price. The interface is just like Swiggy, very easy to use."</p>
+                </div>
+
+                <div class="review-card animate-fade-in delay-300">
+                    <div class="review-header">
+                        <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100" alt="User" class="review-avatar">
+                        <div>
+                            <h4 style="margin: 0;">Anjali Singh</h4>
+                            <div class="stars">
+                                <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="far fa-star"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <p class="text-light">"The Cold Coffee combo is a lifesaver during exams. Saves so much time compared to standing in the Cafe Corner queue."</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <div class="footer-bottom" style="border-top: none; padding-top: 0;">
+                <p>&copy; 2026 Chitkara Bites. All Rights Reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+    <script>
+        // Countdown Timer Logic
+        function startTimer() {
+            // Set end time to 4 hours from now (mock data for demo)
+            let endTime = new Date().getTime() + (4 * 60 * 60 * 1000);
+            
+            // Or use fixed time to see it count down daily
+            const now = new Date();
+            const eod = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 23, 59, 59).getTime();
+            endTime = eod;
+
+            const timerInterval = setInterval(function() {
+                const now = new Date().getTime();
+                const distance = endTime - now;
+
+                if (distance < 0) {
+                    clearInterval(timerInterval);
+                    document.getElementById("countdownTimer").innerHTML = "<div class='time-unit'><span>EXPIRED</span></div>";
+                    return;
+                }
+
+                const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+                const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+
+                document.getElementById("hours").innerText = hours.toString().padStart(2, '0');
+                document.getElementById("mins").innerText = minutes.toString().padStart(2, '0');
+                document.getElementById("secs").innerText = seconds.toString().padStart(2, '0');
+            }, 1000);
+        }
+
+        startTimer();
+    </script>
+</body>
+</html>
